@@ -1,0 +1,193 @@
+<!doctype html>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#3d52a0">
+<title>Mo’mentum</title>
+<meta name="claude:search" content="An Arabic personal dashboard to track daily worship items, tasks with priorities, positive and negative habits, and reading with quotes and summaries. Calm right-to-left design with a color per section. A habit tracker and reading journal.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f5f8;--card:#fff;--ink:#172033;--mut:#667085;--line:#e1e5ec;--h:#3d52a0;--t:#b4532a;--b:#17765f;--r:#7c3f8c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111726;--card:#1a2234;--ink:#eef1f7;--mut:#9aa4b8;--line:#2c364d;--h:#93a5f0;--t:#f0a07c;--b:#65cdb0;--r:#d39ae0}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111726;--card:#1a2234;--ink:#eef1f7;--mut:#9aa4b8;--line:#2c364d;--h:#93a5f0;--t:#f0a07c;--b:#65cdb0;--r:#d39ae0}
+*{box-sizing:border-box}
+:root{--l:light-dark(#1f6f9f,#7cc4ee);--k:light-dark(#8a6212,#e5bd6a);--s:light-dark(#a33d5e,#ef93ad);--g:light-dark(#4d6b23,#b0d27c)}a{color:var(--c)}.card{display:block;width:100%;min-height:150px;font-size:24px;margin:8px 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Alexandria,Tahoma,sans-serif}
+.wrap{max-width:860px;margin:auto;padding:12px;display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:12px;grid-template-rows:auto auto auto auto 1fr;align-content:start}.wrap>*{grid-column:2}
+h1{margin:0;font-size:28px;font-weight:800}h2{font-size:17px;margin:22px 0 8px;color:var(--c)}
+small,.mut{color:var(--mut)}
+nav{grid-column:1!important;grid-row:1/span 5;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);align-self:start;display:flex;flex-direction:column;gap:8px;min-height:80vh;background:var(--card);border-radius:16px;padding:8px 6px}nav button{font-size:11px;padding:8px 2px;border:0}nav b{display:block;font-size:22px}
+.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px}.ring{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px;font-size:13px}.ring i{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:radial-gradient(var(--card) 58%,transparent 60%),conic-gradient(var(--c) var(--p),var(--line) 0);font-style:normal;font-weight:800}
+.tools{display:flex;gap:8px;margin:8px 0;font-size:13px}.wrap.top{display:block}.wrap.top nav{flex-direction:row;overflow-x:auto;min-height:0;z-index:5;margin:8px 0}.wrap.top nav button{flex:1 0 66px}
+.credit{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--bg);text-align:center;font-size:11px;padding:4px 0 calc(env(safe-area-inset-bottom,0px) + 4px)}.wrap{padding-bottom:48px}.pct{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;vertical-align:middle;font-size:11px;font-weight:800;background:radial-gradient(var(--card) 55%,transparent 57%),conic-gradient(var(--c) var(--p),var(--line) 0)}
+#toast{position:fixed;bottom:0;left:50%;translate:-50% 0;margin-bottom:calc(env(safe-area-inset-bottom,0px) + 40px);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:30px;opacity:0;pointer-events:none;transition:opacity .25s}#toast.on{opacity:1}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+button{cursor:pointer}button[aria-current=true],.go{background:var(--c);border-color:var(--c);color:var(--card)}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;background:var(--card);border-inline-start:4px solid var(--c);border-radius:10px;padding:8px 12px;margin:6px 0}
+.row>span{flex:1;overflow-wrap:anywhere}.done>span{text-decoration:line-through;color:var(--mut)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--c);flex:none}
+.form{display:flex;flex-wrap:wrap;gap:6px}.form input[name=n]{flex:1 1 180px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}.bar i{display:block;height:100%;background:var(--c)}
+details{background:var(--card);border-inline-start:4px solid var(--c);border-radius:10px;padding:8px 12px;margin:6px 0}
+details label{display:block;margin:8px 0}details input,details textarea,details select{display:block;width:100%;background:var(--bg)}
+</style>
+<div class="wrap" dir="rtl" lang="ar">
+<h1>Mo’mentum</h1><small id="date">كل يوم خطوة</small>
+<div class="tools"><button id="pos" type="button"></button><button id="mode" type="button"></button></div><nav id="nav" aria-label="الأقسام"></nav><div id="toast" role="status">أحسنت، خطوة جديدة!</div><p id="msg" class="mut" role="status">جارٍ تحميل بياناتك…</p><main id="v"></main><footer class="mut credit" dir="ltr">by Muhammad Elsayed</footer>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+const WORSHIP=['الفجر','الظهر','العصر','المغرب','العشاء','ورد القرآن','أذكار الصباح','أذكار المساء'];
+const TABS=[['home','النهارده','h'],['tasks','المهام','t'],['habits','العادات','b'],['books','القراءة','r'],['lang','اللغات','l'],['courses','الدورات','k'],['study','الدراسة','s'],['goals','التخطيط','g']];
+const PR={1:'أولوية عالية',2:'أولوية متوسطة',3:'أولوية منخفضة'},ST={now:'أقرؤه الآن',next:'سأقرؤه',pause:'متوقف مؤقتًا',end:'أتممته'};
+const ICON={home:'🏠',tasks:'✅',habits:'🌱',books:'📚',lang:'🗣️',courses:'🎓',study:'📁',goals:'🎯'};
+const fromHash=()=>TABS.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):'home';
+addEventListener('hashchange',()=>{tab=fromHash();armed=null;render();scrollTo(0,0)});
+let tab=fromHash(),items={},col=null,ready=false,armed=null;
+const all=k=>Object.entries(items).filter(e=>e[1].k===k).map(([id,o])=>({id,...o}));
+const msg=t=>$('#msg').textContent=t;
+function local(){try{items=JSON.parse(localStorage.getItem('mo')||'{}')}catch(e){}ready=true;msg('المزامنة غير متاحة هنا، والحفظ على هذا الجهاز فقط.');render()}
+async function save(id,o){
+ if(!ready)return;
+ if(o)items[id]=o;else delete items[id];
+ render();
+ try{if(col){o?await col.doc(id).set(o):await col.doc(id).delete()}else localStorage.setItem('mo',JSON.stringify(items))}
+ catch(e){msg('تعذّر الحفظ. تحقق من الاتصال ثم أعد المحاولة.')}
+}
+const today=()=>day(new Date()),dayDoc=()=>items['day-'+today()]||{k:'day',done:[]};
+const due=(h,d)=>!h.days||h.days==='all'||h.days.split(',').includes(String(d.getDay()));
+function streak(h){
+ let n=0;
+ if(h.neg){for(let i=0;i<999;i++){const d=day(ago(i));if(d<h.start||h.log.includes(d))break;n++}return n}
+ for(let i=0;i<999;i++){const d=ago(i),s=day(d);if(s<h.start)break;if(!due(h,d))continue;if(h.log.includes(s))n++;else if(i)break}
+ return n;
+}
+const check=(c,on,act,id,text,extra='')=>`<div class="row ${on?'done':''}" style="--c:var(--${c})"><input type="checkbox" ${on?'checked':''} data-a="${act}" data-id="${esc(id)}" aria-label="${esc(text)}"><span>${esc(text)}</span>${extra}</div>`;
+const del=id=>`<button data-a="del" data-id="${id}">${armed===id?'تأكيد الحذف':'حذف'}</button>`;
+const bar=(c,label,a,b)=>`<button class="ring" data-tab="${TABS.find(t=>t[2]===c)[0]}" style="--c:var(--${c});--p:${b?a/b*100:0}%"><i>${a}/${b}</i>${label}</button>`;
+const taskRow=(t,d)=>check('t',t.done,'task',t.id,t.n,`<small>${t.urgent?'عاجلة، ':''}${PR[t.p]}</small>${d?del(t.id):''}`);
+const habitRow=(h,d)=>check('b',h.log.includes(today()),'habit',h.id,h.neg?'تعثرت اليوم في: '+h.n:h.n,`<small>${streak(h)} يوم ${h.neg?'بدونها':'متتالٍ'}</small>${d?del(h.id):''}`);
+const sorted=()=>all('task').sort((a,b)=>a.done-b.done||b.urgent-a.urgent||a.p-b.p);
+const pct=b=>b.s==='end'?100:b.pages>0?Math.max(0,Math.min(100,Math.round((b.page||0)/b.pages*100))):0;
+const views={
+home(){
+ const w=dayDoc().done,T=all('task'),H=all('habit').filter(h=>due(h,new Date())),B=all('book');
+ const open=sorted().filter(t=>!t.done);
+ return fast()+'<div class="rings">'+bar('h','العبادات',w.length,WORSHIP.length)+bar('t','المهام المنجزة',T.filter(t=>t.done).length,T.length)+bar('b','عادات اليوم',H.filter(h=>h.neg?!h.log.includes(today()):h.log.includes(today())).length,H.length)+bar('r','الكتب المتممة',B.filter(b=>b.s==='end').length,B.length)+'</div><form class="form" data-f="task"><input name="n" required placeholder="أضف مهمة سريعة" aria-label="مهمة سريعة"><input type="hidden" name="p" value="2"><button class="go" style="--c:var(--t)">أضف</button></form>'
+ +`<h2 style="--c:var(--h)">وِرد اليوم</h2>`+WORSHIP.map(n=>check('h',w.includes(n),'worship',n,n)).join('')
+ +`<h2 style="--c:var(--t)">مهامك</h2>`+(open.map(t=>taskRow(t)).join('')||'<p class="mut">لا توجد مهام معلّقة. أضف مهمة من قسم المهام.</p>')
+ +`<h2 style="--c:var(--b)">عاداتك</h2>`+(H.map(h=>habitRow(h)).join('')||'<p class="mut">أضف أول عادة من قسم العادات.</p>');
+},
+tasks(){return `<form class="form" data-f="task"><input name="n" required placeholder="مهمة جديدة" aria-label="مهمة جديدة"><select name="p" aria-label="الأولوية"><option value="1">عالية</option><option value="2" selected>متوسطة</option><option value="3">منخفضة</option></select><select name="u" aria-label="الاستعجال"><option value="">غير عاجلة</option><option value="1">عاجلة</option></select><button class="go">أضف المهمة</button></form>`+sorted().map(t=>taskRow(t,1)).join('')},
+habits(){const H=all('habit');return `<form class="form" data-f="habit"><input name="n" required placeholder="عادة جديدة" aria-label="عادة جديدة"><select name="neg" aria-label="النوع"><option value="">ألتزم بها</option><option value="1">أقلع عنها</option></select><select name="days" aria-label="الجدول"><option value="all">كل يوم</option><option value="1,4">الاثنين والخميس</option><option value="6,1,3">السبت والاثنين والأربعاء</option><option value="0,2,4">الأحد والثلاثاء والخميس</option><option value="5">الجمعة</option></select><button class="go">أضف العادة</button></form><p class="mut">اقتراحات: الرياضة، شرب الماء، صيام الاثنين والخميس.</p>`+H.map(h=>habitRow(h,1)+(due(h,new Date())?'':'<small>ليست ضمن جدول اليوم</small>')).join('')},
+books(){return `<form class="form" data-f="book"><input name="n" required placeholder="اسم الكتاب" aria-label="اسم الكتاب"><button class="go">أضف كتابًا</button></form>`+all('book').map(b=>{
+ const f=(key,label,type)=>`<label>${label}<input type="${type}" data-a="book" data-id="${b.id}" data-key="${key}" value="${esc(b[key])}"></label>`;
+ const area=(key,label)=>`<label>${label}<textarea rows="3" data-a="book" data-id="${b.id}" data-key="${key}">${esc(b[key])}</textarea></label>`;
+ return `<details data-d="${b.id}"><summary><span class="pct" style="--p:${pct(b)}%">${pct(b)}%</span> ${esc(b.n)} <small>(${ST[b.s]})</small></summary><label>الحالة<select data-a="book" data-id="${b.id}" data-key="s">${Object.entries(ST).map(([v,l])=>`<option value="${v}" ${v===b.s?'selected':''}>${l}</option>`).join('')}</select></label>${f('from','تاريخ البداية','date')}${f('to','تاريخ النهاية','date')}${f('page','وصلت إلى صفحة','number')}${f('pages','عدد الصفحات','number')}${area('quotes','اقتباسات')}${area('idea','الفكرة الأساسية والتلخيص')}${area('memo','ملاحظاتي')}${del(b.id)}</details>`}).join('')||''}
+};
+let flip=false,mode='learn',idx=0,quiz=null,score=[0,0];
+function cards(W){
+ const head='<h2>البطاقات التعليمية (Flash Cards)</h2>';
+ if(!W.length)return head+'<p class="mut">أضف كلمات أولًا لتظهر بطاقاتها هنا.</p>';
+ const card=w=>`<button class="card" data-x="flip">${esc(flip?w.m:w.n)}</button>`;
+ if(mode==='train'){const i=((idx%W.length)+W.length)%W.length;return head+card(W[i])+`<div class="form"><button data-s="-1">السابقة</button><button data-s="1">التالية</button><small>${i+1} من ${W.length}</small></div>`}
+ if(mode==='learn'){const D=W.filter(w=>w.due<=today()),w=D[0]||W[((idx%W.length)+W.length)%W.length];return head+(w?card(w)+(flip?`<div class="form"><button data-x="yes" data-id="${w.id}">عرفتها</button><button data-x="no" data-id="${w.id}">راجعها مجددًا</button></div>`:'<p class="mut">اضغط البطاقة لترى المعنى.</p>')+`<small>${D.length?'المتبقي: '+D.length:'مراجعة حرة'}</small>`:'<p class="mut">أنهيت مراجعة اليوم.</p>')}
+ if(W.length<2)return head+'<p class="mut">أضف كلمتين على الأقل لبدء الاختبار.</p>';
+ const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+ if(!quiz||!W.some(w=>w.id===quiz.id)){const w=mix(W)[0];quiz={id:w.id,n:w.n,m:w.m,opts:mix([w.m,...mix([...new Set(W.map(x=>x.m).filter(m=>m!==w.m))]).slice(0,3)]),pick:null}}
+ const q=quiz,done=q.pick!==null;
+ return head+`<p class="row"><span>ما معنى: <b>${esc(q.n)}</b></span><small>${score[0]} من ${score[1]}</small></p>`+q.opts.map((o,i)=>`<button class="row" style="width:100%" data-o="${i}" ${done?'disabled':''}>${esc(o)}${done&&o===q.m?' ✓':done&&i===q.pick?' ✗':''}</button>`).join('')+(done?'<button class="go" data-next>السؤال التالي</button>':'');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-m],[data-s],[data-o],[data-next]');if(!b)return;const d=b.dataset;
+ if(d.m){mode=d.m;flip=false;quiz=null;score=[0,0]}
+ else if(d.s){idx+=+d.s;flip=false}
+ else if(d.o!==undefined){quiz.pick=+d.o;score[1]++;if(quiz.opts[quiz.pick]===quiz.m)score[0]++}
+ else quiz=null;
+ render()});
+function fast(){const d=ago(-1),p=Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}).formatToParts(d).map(x=>[x.type,parseInt(x.value)])),m=p.month,n=p.day;
+ if(m===9||(m===10&&n===1)||(m===12&&n>=10&&n<=13))return '';
+ const why=n>=13&&n<=15?'من الأيام البيض':d.getDay()===1?'الاثنين':d.getDay()===4?'الخميس':'';
+ return why?`<p class="row" style="--c:var(--h)">تذكير بالصيام: غدًا ${why}</p>`:''}
+const link=u=>/^https?:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">فتح الرابط</a>`:'';
+const inp=(n,l,type='text',req='')=>`<input name="${n}" type="${type}" placeholder="${l}" aria-label="${l}" ${req}>`;
+const note=(o,l)=>`<label>${l}<textarea rows="3" data-a="book" data-id="${o.id}" data-key="note">${esc(o.note)}</textarea></label>`;
+const box=o=>`<details data-d="${o.id}"><summary>${esc(o.n)}${o.done?' ✓':''}</summary>${link(o.url)} ${link(o.pdf)}${note(o,'الملخص والملاحظات')}${del(o.id)}</details>`;
+const form=(k,inner,b)=>`<form class="form" data-f="${k}">${inner}<button class="go">${b}</button></form>`;
+Object.assign(views,{
+lang(){const W=all('word');
+ return cards(W)+'<h2>كلمات جديدة</h2>'+form('word',inp('n','الكلمة','text','required')+inp('m','المعنى','text','required'),'أضف الكلمة')+W.map(x=>`<div class="row"><span>${esc(x.n)}: ${esc(x.m)}</span>${del(x.id)}</div>`).join('')
+ +'<h2>شرح القواعد</h2>'+form('video',inp('n','اسم القاعدة','text','required')+inp('url','رابط الفيديو','url'),'أضف القاعدة')+all('video').map(box).join('')},
+courses(){return form('course',inp('n','اسم الدورة أو الدرس','text','required')+inp('url','رابط الفيديو','url')+inp('pdf','رابط PDF','url'),'أضف')+all('course').map(o=>check('k',o.done,'task',o.id,o.n)+box(o)).join('')},
+study(){return form('subj',inp('n','اسم المادة','text','required'),'أضف مادة')+all('subj').map(s=>{const F=all('file').filter(f=>f.s===s.id);
+ return `<details data-d="${s.id}"><summary>📁 ${esc(s.n)}</summary>`+['المحاضرات','السكاشن','الملخصات','الامتحانات'].map((t,i)=>`<details data-d="${s.id}-${i}"><summary>${t} (${F.filter(f=>f.t==i).length})</summary>${F.filter(f=>f.t==i).map(box).join('')}${form('file',`<input type="hidden" name="s" value="${s.id}"><input type="hidden" name="t" value="${i}">`+inp('n','العنوان','text','required')+inp('url','رابط الملف','url'),'أضف')}</details>`).join('')+(F.length?'':del(s.id))+'</details>'}).join('')},
+goals(){const d=new Date(),G=all('goal'),sat=ago((d.getDay()+1)%7);
+ const P=[['w','الخطة الأسبوعية','أسبوع '+day(sat)],['m','الخطة الشهرية',new Intl.DateTimeFormat('ar-EG-u-ca-gregory',{month:'long',year:'numeric'}).format(d)],['q','الخطة ربع السنوية',d.getFullYear()+' / الربع '+(Math.floor(d.getMonth()/3)+1)]];
+ return P.map(([t,title,now])=>{const L=G.filter(g=>(g.t||'q')===t),cur=L.filter(g=>g.q===now),old=L.filter(g=>g.q!==now&&!g.done);
+ return `<h2>${title} <small>${now}، أنجزت ${cur.filter(g=>g.done).length} من ${cur.length}</small></h2>`+form('goal',inp('n','هدف جديد','text','required')+`<input type="hidden" name="t" value="${t}"><input type="hidden" name="q" value="${now}">`,'أضف')+[...cur,...old].map(g=>check('g',g.done,'task',g.id,g.n,`<small>${g.q===now?'':'مؤجل من '+esc(g.q)}</small>${del(g.id)}`)).join('')}).join('')}
+});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;
+ if(x.dataset.x==='flip'){flip=!flip;render();return}
+ const w={...items[x.dataset.id]};w.box=x.dataset.x==='yes'?Math.min((w.box||0)+1,5):0;w.due=day(ago(-[0,1,3,7,14,30][w.box]));flip=false;
+ if(!w.box){w.due=today();delete items[x.dataset.id]}idx++;save(x.dataset.id,w)});
+function render(){
+ if(!ready)return;
+ const open=[...document.querySelectorAll('details[open]')].map(d=>d.dataset.d);
+ const c=TABS.find(t=>t[0]===tab)[2];document.body.style.setProperty('--c',`var(--${c})`);
+ $('#nav').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" aria-current="${t[0]===tab}"><b aria-hidden="true">${ICON[t[0]]}</b>${t[1]}</button>`).join('');
+ $('#v').innerHTML=views[tab]();
+ open.forEach(id=>{const d=document.querySelector(`[data-d="${id}"]`);if(d)d.open=true});
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;armed=null;location.hash=tab;render();scrollTo(0,0);return}
+ const d=e.target.closest('[data-a=del]');if(d){const id=d.dataset.id;if(armed===id){armed=null;save(id,null)}else{armed=id;render()}}
+});
+document.addEventListener('change',e=>{
+ const el=e.target,{a,id,key}=el.dataset;if(!a)return;
+ if(el.checked){$('#toast').classList.add('on');setTimeout(()=>$('#toast').classList.remove('on'),1500)}
+ if(a==='worship'){const o=dayDoc();save('day-'+today(),{k:'day',done:el.checked?[...o.done,id]:o.done.filter(x=>x!==id)});return}
+ const o={...items[id]};if(!o.k)return;
+ if(a==='task')o.done=el.checked;
+ if(a==='habit')o.log=el.checked?[...o.log,today()]:o.log.filter(x=>x!==today());
+ if(a==='book'){o[key]=el.value;items[id]=o;setTimeout(()=>{const f=document.activeElement;save(id,items[id]);if(f.dataset&&f.dataset.key){const n=document.querySelector(`[data-id="${f.dataset.id}"][data-key="${f.dataset.key}"]`);n&&n.focus()}});return}
+ save(id,o);
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const k=e.target.dataset.f,x=Object.fromEntries(new FormData(e.target)),n=x.n.trim();if(!n)return;
+ const o=k==='task'?{k,n,p:+x.p,urgent:!!x.u,done:false}:k==='habit'?{k,n,neg:!!x.neg,days:x.days,start:today(),log:[]}:k==='book'?{k,n,s:'now',from:today()}:{...x,k,n,box:0,due:today()};
+ save(k+'-'+Date.now(),o);
+});
+const root=document.documentElement,pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
+let top_=pref('mo-pos')==='top',theme=pref('mo-theme');
+const isDark=()=>(theme||root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';
+function look(){if(theme)root.dataset.theme=theme;$('.wrap').classList.toggle('top',top_);$('#pos').textContent=top_?'الأقسام في الجانب':'الأقسام في الأعلى';$('#mode').textContent=isDark()?'☀️ الوضع العادي':'🌙 الوضع الليلي'}
+$('#pos').onclick=()=>{top_=!top_;pref('mo-pos',top_?'top':'side');look()};
+$('#mode').onclick=()=>{theme=isDark()?'light':'dark';pref('mo-theme',theme);look()};
+look();
+$('#date').textContent=new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())+'، الموافق '+new Intl.DateTimeFormat('ar-EG-u-ca-gregory',{day:'numeric',month:'long',year:'numeric'}).format(new Date())+' م';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+(()=>{
+ if(!window.firebase||!window.FB||FB.apiKey.startsWith('PASTE'))return msg('أكمل إعداد ملف config.js وتأكد من الاتصال.');
+ firebase.initializeApp(FB);
+ const au=firebase.auth(),db=firebase.firestore();db.enablePersistence().catch(()=>{});
+ let stop=null;
+ const out=document.createElement('button');out.textContent='خروج';out.onclick=()=>au.signOut();$('.tools').append(out);
+ au.onAuthStateChanged(u=>{
+  if(stop)stop();stop=null;items={};ready=false;col=null;$('#nav').hidden=out.hidden=!u;
+  if(!u){msg('');$('#v').innerHTML='<div class="form" style="flex-direction:column"><input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="email" dir="ltr"><input id="pw" type="password" placeholder="كلمة السر (6 أحرف على الأقل)" autocomplete="current-password" dir="ltr"><button class="go" data-au="in">تسجيل الدخول</button><button data-au="up">إنشاء حساب جديد</button><button data-au="reset">نسيت كلمة السر</button></div>';return}
+  msg('جارٍ تحميل بياناتك…');$('#v').innerHTML='';
+  col=db.collection('users/'+u.uid+'/items');
+  stop=col.onSnapshot({includeMetadataChanges:true},s=>{
+   if(s.metadata.fromCache&&!s.docs.length&&navigator.onLine)return;
+   items=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));ready=true;msg('');
+   const f=document.activeElement;if(!/INPUT|TEXTAREA|SELECT/.test(f.tagName)||f.type==='checkbox')render();
+  },()=>msg('تعذّر تحميل بياناتك. راجع قواعد Firestore.'));
+ });
+ document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-au]');if(!b)return;const a=b.dataset.au,m=$('#em').value.trim(),p=$('#pw').value;
+  try{if(a==='in')await au.signInWithEmailAndPassword(m,p);else if(a==='up')await au.createUserWithEmailAndPassword(m,p);else{await au.sendPasswordResetEmail(m);msg('إن كان البريد مسجلًا فستصلك رسالة.')}}
+  catch(x){msg('لم تنجح العملية. تأكد من البريد وكلمة السر ('+x.code+').')}
+ });
+})();
+</script>
