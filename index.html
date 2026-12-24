@@ -65,7 +65,8 @@ function streak(h){
  return n;
 }
 const check=(c,on,act,id,text,extra='')=>`<div class="row ${on?'done':''}" style="--c:var(--${c})"><input type="checkbox" ${on?'checked':''} data-a="${act}" data-id="${esc(id)}" aria-label="${esc(text)}"><span>${esc(text)}</span>${extra}</div>`;
-const del=id=>`<button data-a="del" data-id="${id}">${armed===id?'تأكيد الحذف':'حذف'}</button>`;
+const ed=id=>`<button data-edit="${id}">تعديل</button>`;
+const del=id=>ed(id)+`<button data-a="del" data-id="${id}">${armed===id?'تأكيد الحذف':'حذف'}</button>`;
 const bar=(c,label,a,b)=>`<button class="ring" data-tab="${TABS.find(t=>t[2]===c)[0]}" style="--c:var(--${c});--p:${b?a/b*100:0}%"><i>${a}/${b}</i>${label}</button>`;
 const taskRow=(t,d)=>check('t',t.done,'task',t.id,t.n,`<small>${t.urgent?'عاجلة، ':''}${PR[t.p]}</small>${d?del(t.id):''}`);
 const habitRow=(h,d)=>check('b',h.log.includes(today()),'habit',h.id,h.neg?'تعثرت اليوم في: '+h.n:h.n,`<small>${streak(h)} يوم ${h.neg?'بدونها':'متتالٍ'}</small>${d?del(h.id):''}`);
@@ -121,7 +122,7 @@ lang(){const W=all('word');
  +'<h2>شرح القواعد</h2>'+form('video',inp('n','اسم القاعدة','text','required')+inp('url','رابط الفيديو','url'),'أضف القاعدة')+all('video').map(box).join('')},
 courses(){return form('course',inp('n','اسم الدورة أو الدرس','text','required')+inp('url','رابط الفيديو','url')+inp('pdf','رابط PDF','url'),'أضف')+all('course').map(o=>check('k',o.done,'task',o.id,o.n)+box(o)).join('')},
 study(){return form('subj',inp('n','اسم المادة','text','required'),'أضف مادة')+all('subj').map(s=>{const F=all('file').filter(f=>f.s===s.id);
- return `<details data-d="${s.id}"><summary>📁 ${esc(s.n)}</summary>`+['المحاضرات','السكاشن','الملخصات','الامتحانات'].map((t,i)=>`<details data-d="${s.id}-${i}"><summary>${t} (${F.filter(f=>f.t==i).length})</summary>${F.filter(f=>f.t==i).map(box).join('')}${form('file',`<input type="hidden" name="s" value="${s.id}"><input type="hidden" name="t" value="${i}">`+inp('n','العنوان','text','required')+inp('url','رابط الملف','url'),'أضف')}</details>`).join('')+(F.length?'':del(s.id))+'</details>'}).join('')},
+ return `<details data-d="${s.id}"><summary>📁 ${esc(s.n)}</summary>`+['المحاضرات','السكاشن','الملخصات','الامتحانات'].map((t,i)=>`<details data-d="${s.id}-${i}"><summary>${t} (${F.filter(f=>f.t==i).length})</summary>${F.filter(f=>f.t==i).map(box).join('')}${form('file',`<input type="hidden" name="s" value="${s.id}"><input type="hidden" name="t" value="${i}">`+inp('n','العنوان','text','required')+inp('url','رابط الملف','url'),'أضف')}</details>`).join('')+(F.length?ed(s.id):del(s.id))+'</details>'}).join('')},
 goals(){const d=new Date(),G=all('goal'),sat=ago((d.getDay()+1)%7);
  const P=[['w','الخطة الأسبوعية','أسبوع '+day(sat)],['m','الخطة الشهرية',new Intl.DateTimeFormat('ar-EG-u-ca-gregory',{month:'long',year:'numeric'}).format(d)],['q','الخطة ربع السنوية',d.getFullYear()+' / الربع '+(Math.floor(d.getMonth()/3)+1)]];
  return P.map(([t,title,now])=>{const L=G.filter(g=>(g.t||'q')===t),cur=L.filter(g=>g.q===now),old=L.filter(g=>g.q!==now&&!g.done);
@@ -155,7 +156,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('submit',e=>{
  e.preventDefault();const k=e.target.dataset.f,x=Object.fromEntries(new FormData(e.target)),n=x.n.trim();if(!n)return;
- const o=k==='task'?{k,n,p:+x.p,urgent:!!x.u,done:false}:k==='habit'?{k,n,neg:!!x.neg,days:x.days,start:today(),log:[]}:k==='book'?{k,n,s:'now',from:today()}:{...x,k,n,box:0,due:today()};
+ const o=k==='task'?{k,n,p:+x.p,urgent:!!x.u,done:false}:k==='habit'?{k,n,neg:!!x.neg,days:x.days,start:today(),log:[]}:k==='book'?{...x,k,n,s:'now',from:today()}:{...x,k,n,box:0,due:today()};
  save(k+'-'+Date.now(),o);
 });
 const root=document.documentElement,pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
@@ -166,6 +167,47 @@ $('#pos').onclick=()=>{top_=!top_;pref('mo-pos',top_?'top':'side');look()};
 $('#mode').onclick=()=>{theme=isDark()?'light':'dark';pref('mo-theme',theme);look()};
 look();
 $('#date').textContent=new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())+'، الموافق '+new Intl.DateTimeFormat('ar-EG-u-ca-gregory',{day:'numeric',month:'long',year:'numeric'}).format(new Date())+' م';
+/* batch1 */
+TABS.find(t=>t[0]==='books')[1]='المكتبة';
+TABS.splice(TABS.findIndex(t=>t[0]==='courses'),0,['timer','المؤقت','t']);ICON.timer='⏱️';
+const two=n=>String(n).padStart(2,'0');
+const left=d=>{let m=Math.ceil((new Date(d.d+'T'+d.time)-Date.now())/60000);if(m<=0)return 'حان الموعد';const D=Math.floor(m/1440),H=Math.floor(m%1440/60);return (D?D+' يوم و ':'')+(H?H+' ساعة و ':'')+(m%60)+' دقيقة'};
+const dates=()=>all('date').sort((a,b)=>(a.d+a.time).localeCompare(b.d+b.time));
+const dateRow=(d,b)=>`<div class="row" style="--c:var(--t)"><span><b>${esc(d.n)}</b></span><small data-cd="${d.id}">${left(d)}</small>${b?del(d.id):''}</div>`;
+const home0=views.home,tasks0=views.tasks;let sub='tasks';
+views.home=()=>{const h=home0(),mark='<h2 style="--c:var(--t)">مهامك',L=dates();return L.length?h.replace(mark,()=>'<h2 style="--c:var(--t)">لا تَنسَ</h2>'+L.map(d=>dateRow(d)).join('')+mark):h};
+views.tasks=()=>`<div class="form">${[['tasks','المهام'],['dates','لا تَنسَ']].map(([v,l])=>`<button data-sub="${v}" aria-current="${sub===v}">${l}</button>`).join('')}</div>`+(sub==='tasks'?tasks0():form('date',inp('n','اسم الميعاد','text','required')+inp('d','التاريخ','date','required')+inp('time','الوقت','time','required'),'أضف')+dates().map(d=>dateRow(d,1)).join(''));
+/* library */
+const F={q:'',cat:'',au:'',st:''};
+const cats=()=>[...new Set(['أدب','تاريخ','علوم','دين','فلسفة','تطوير الذات','علم النفس','لغات',...all('book').map(b=>b.cat).filter(Boolean)])];
+const opts=(list,cur,first)=>`<option value="">${first}</option>`+list.map(([v,l])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l)}</option>`).join('');
+const card=b=>{const f=(k,l,t)=>`<label>${l}<input type="${t}" data-a="book" data-id="${b.id}" data-key="${k}" value="${esc(b[k])}"></label>`,area=(k,l)=>`<label>${l}<textarea rows="3" data-a="book" data-id="${b.id}" data-key="${k}">${esc(b[k])}</textarea></label>`;
+ return `<details data-d="${b.id}"><summary><span class="pct" style="--p:${pct(b)}%">${pct(b)}%</span> ${esc(b.n)} <small>(${[b.author,b.cat,ST[b.s]].filter(Boolean).map(esc).join('، ')})</small></summary><label>الحالة<select data-a="book" data-id="${b.id}" data-key="s">${Object.entries(ST).map(([v,l])=>`<option value="${v}" ${v===b.s?'selected':''}>${l}</option>`).join('')}</select></label>${f('from','تاريخ البداية','date')}${f('to','تاريخ النهاية','date')}${f('page','وصلت إلى صفحة','number')}${f('pages','عدد الصفحات','number')}${area('quotes','اقتباسات')}${area('idea','الفكرة الأساسية والتلخيص')}${area('memo','ملاحظاتي')}${del(b.id)}</details>`};
+const list=()=>{const q=F.q.trim().toLowerCase(),L=all('book').filter(b=>(!F.cat||b.cat===F.cat)&&(!F.st||b.s===F.st)&&(!F.au||(F.au==='-'?!b.author:b.author===F.au))&&(!q||[b.n,b.author,b.quotes,b.idea,b.memo].join(' ').toLowerCase().includes(q)));return `<small>${L.length} كتاب</small>`+L.map(card).join('')};
+views.books=()=>{const au=[...new Set(all('book').map(b=>b.author).filter(Boolean))].map(a=>[a,a]),sel=(k,l,o)=>`<select data-flt="${k}" aria-label="${l}">${opts(o,F[k],l)}</select>`;
+ return form('book',inp('n','اسم الكتاب','text','required')+inp('author','المؤلف (اختياري)')+inp('cat','التصنيف','text','list="cats"'),'أضف كتابًا')+`<datalist id="cats">${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist><h2>بحث وفلترة</h2><div class="form"><input type="search" data-flt="q" placeholder="ابحث في المكتبة" aria-label="بحث" value="${esc(F.q)}">${sel('cat','كل التصنيفات',cats().map(c=>[c,c]))}${sel('au','كل المؤلفين',[['-','بدون مؤلف'],...au])}${sel('st','كل الحالات',Object.entries(ST))}</div><div id="list">${list()}</div>`};
+document.addEventListener('input',e=>{const k=e.target.dataset.flt;if(!k)return;F[k]=e.target.value;$('#list').innerHTML=list()});
+/* timer */
+let T={work:25,rest:5,open:false,phase:'work',run:false,acc:0,at:0};try{Object.assign(T,JSON.parse(localStorage.getItem('mo-timer')))}catch(e){}
+const keep=()=>pref('mo-timer',JSON.stringify(T)),spent=()=>T.acc+(T.run?Date.now()-T.at:0),goal=()=>(T.phase==='work'?T.work:T.rest)*60000;
+const clock=()=>{const s=Math.max(0,Math.round((T.open?spent():goal()-spent())/1000));return (s>=3600?Math.floor(s/3600)+':':'')+two(Math.floor(s/60)%60)+':'+two(s%60)};
+function finish(ms){const min=Math.round(ms/60000);if(T.phase==='work'&&min)save('session-'+Date.now(),{k:'session',date:today(),min});T.phase=!T.open&&T.phase==='work'?'rest':'work';T.run=false;T.acc=0;keep();render()}
+views.timer=()=>`<div class="form">${[['','جلسات عمل وراحة'],['1','جلسة غير محددة']].map(([v,l])=>`<button data-t="mode${v}" aria-current="${T.open===!!v}">${l}</button>`).join('')}</div>`+(T.open?'':`<div class="form"><label>دقائق العمل <input type="number" min="1" data-min="work" value="${T.work}"></label><label>دقائق الراحة <input type="number" min="1" data-min="rest" value="${T.rest}"></label></div>`)+`<p style="text-align:center;margin:20px 0 4px">${T.phase==='work'?'وقت العمل':'وقت الراحة'}</p><div id="clock" dir="ltr" style="text-align:center;font-size:56px;font-weight:800">${clock()}</div><div class="form" style="justify-content:center"><button class="go" data-t="run">${T.run?'إيقاف مؤقت':'ابدأ'}</button><button data-t="end">إنهاء</button></div><p class="mut">مجموع العمل اليوم: ${all('session').filter(s=>s.date===today()).reduce((a,s)=>a+s.min,0)} دقيقة</p>`;
+document.addEventListener('click',e=>{const s=e.target.closest('[data-sub]'),b=e.target.closest('[data-t]');if(s){sub=s.dataset.sub;render()}if(!b)return;const a=b.dataset.t;
+ if(a==='run'){T.acc=spent();T.at=Date.now();T.run=!T.run}
+ else if(a==='end')return finish(T.open?spent():Math.min(spent(),goal()));
+ else{T={...T,open:a==='mode1',phase:'work',run:false,acc:0}}keep();render()});
+document.addEventListener('change',e=>{const k=e.target.dataset.min;if(!k)return;T[k]=Math.max(1,+e.target.value||1);keep();render()});
+setInterval(()=>{if(!ready)return;all('date').forEach(d=>document.querySelectorAll(`[data-cd="${d.id}"]`).forEach(el=>el.textContent=left(d)));
+ if(T.run&&!T.open&&spent()>=goal()){navigator.vibrate&&navigator.vibrate([300,100,300]);$('#toast').textContent=T.phase==='work'?'انتهى وقت العمل، خذ راحة':'انتهت الراحة';$('#toast').classList.add('on');setTimeout(()=>{$('#toast').classList.remove('on');$('#toast').textContent='أحسنت، خطوة جديدة!'},3000);finish(goal())}
+ const c=$('#clock');if(c)c.textContent=clock()},1000);
+/* edit */
+const FIELDS={task:{n:'الاسم',p:'الأولوية (1 عالية، 3 منخفضة)',urgent:'عاجلة؟'},habit:{n:'الاسم'},book:{n:'اسم الكتاب',author:'المؤلف',cat:'التصنيف'},word:{n:'الكلمة',m:'المعنى'},video:{n:'اسم القاعدة',url:'الرابط'},course:{n:'الاسم',url:'رابط الفيديو',pdf:'رابط PDF'},file:{n:'العنوان',url:'الرابط'},subj:{n:'اسم المادة'},goal:{n:'الهدف'},date:{n:'الاسم',d:'التاريخ',time:'الوقت'}};
+const dlg=document.createElement('dialog');dlg.style.cssText='background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(90vw,360px)';$('.wrap').append(dlg);let editing=null;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');
+ if(b){editing=b.dataset.edit;const o=items[editing];dlg.innerHTML=Object.entries(FIELDS[o.k]).map(([k,l])=>`<label style="display:block;margin:8px 0">${l}<input style="display:block;width:100%" data-ed="${k}" ${k==='urgent'?`type="checkbox" ${o[k]?'checked':''}`:`type="${k==='d'?'date':k==='time'?'time':k==='p'?'number':'text'}" ${k==='p'?'min="1" max="3"':''} value="${esc(o[k])}"`}></label>`).join('')+'<button data-ok>حفظ</button> <button data-no>إلغاء</button>';dlg.showModal();return}
+ if(e.target.closest('[data-no]'))dlg.close();
+ if(e.target.closest('[data-ok]')){const o={...items[editing]};dlg.querySelectorAll('[data-ed]').forEach(i=>{const k=i.dataset.ed;o[k]=k==='urgent'?i.checked:k==='p'?Math.min(3,Math.max(1,+i.value||2)):i.value.trim()||(['n','d','time'].includes(k)?o[k]:'')});dlg.close();save(editing,o)}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 (()=>{
  if(!window.firebase||!window.FB||FB.apiKey.startsWith('PASTE'))return msg('أكمل إعداد ملف config.js وتأكد من الاتصال.');
