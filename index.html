@@ -40,6 +40,10 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 #zm{position:absolute;top:50%;left:50%;translate:-50% -50%;z-index:4;background:#0007;color:#fff;font-size:15px;padding:4px 12px;border-radius:14px;pointer-events:none}#zm[hidden]{display:none}
 #list:has(>.bk[open])>.bk:not([open]){opacity:.3}.bk,.row,nav button{transition:opacity .25s,transform .2s,background-color .25s}
 @media(prefers-reduced-motion:no-preference){@keyframes rise{from{opacity:0;transform:translateY(-6px)}}@keyframes pop{50%{transform:scale(1.3)}}details[open]>:not(summary){animation:rise .25s ease-out}nav [aria-current=true] b{animation:pop .35s ease-out}input[type=checkbox]:checked{animation:pop .3s}dialog[open]:not(#rd){animation:rise .22s ease-out}.row:active{transform:scale(.99)}}
+.cc{display:flex;gap:10px;align-items:center;width:100%;text-align:start;margin:8px 0;padding:8px;border-radius:16px}.cc img{width:96px;height:64px;object-fit:cover;border-radius:10px}.cc>span:not(.pct){flex:1;display:flex;flex-direction:column}
+.resume,.paper{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}.resume{border-top:4px solid var(--k)}.resume .go{background:var(--k);border-color:var(--k);align-self:start}.wide{width:100%}
+.hero img{width:100%;border-radius:16px;aspect-ratio:16/9;object-fit:cover;margin-top:8px}.days{display:flex;flex-wrap:wrap;gap:8px}#per{width:80px}
+.path{list-style:none;padding:0}.path li{display:flex;gap:12px;position:relative;padding-bottom:18px}.path li:not(:last-child)::before{content:'';position:absolute;top:32px;bottom:0;inset-inline-start:15px;width:2px;background:var(--line)}.path i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;border:2px solid var(--line);background:var(--card)}.path .now i{border-color:var(--k);background:var(--k);color:var(--card)}.path .ok i{border-color:var(--k);color:var(--k)}.path li>div{flex:1;display:flex;flex-direction:column;gap:6px}.path textarea{width:100%}
 </style>
 <div class="wrap" dir="rtl" lang="ar">
 <h1>Mo’mentum</h1><small id="date">كل يوم خطوة</small>
@@ -334,6 +338,39 @@ function embed(u){u=String(u||'');const v=u.match(/(?:youtu\.be\/|[?&]v=|shorts\
  return yt&&v?'https://www.youtube-nocookie.com/embed/'+v[1]+(l?'?list='+l[1]:''):yt&&l?'https://www.youtube-nocookie.com/embed/videoseries?list='+l[1]:d?'https://drive.google.com/file/d/'+d+'/preview':''}
 function watch(u){return embed(u)?`<button class="go" data-watch="${esc(embed(u))}">▶ شاهد هنا</button> `:''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-watch]');if(b)openDlg(`<div id="bar"><button data-rx>✕ إغلاق</button></div><iframe title="الفيديو" src="${esc(b.dataset.watch)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`)});
+/* courses */
+const CATALOG=[{id:'hurum',title:'الأشهر الحُرم وقضية الاختيار',cat:'التزكية والسلوك',about:['محاضرة تتناول معنى الاختيار الإلهي في الخلق والشرع، وكيفية استقباله بالرضا والتسليم.','وتبيّن أن قدر الله نافذ بحكمة وإن خفيت عن الإنسان، بينما تتطلب الأوامر الشرعية التسليم والامتثال دون جدال أو تأجيل.','كما توضح حكمة جعل مكة حرمًا آمنًا، وشرع الأشهر الحرم لتأمين قوافل العبادة وتعظيم الطاعة وتجنب الذنوب فيها.'],lessons:[{t:'الأشهر الحُرم وقضية الاختيار',v:'p9JHt35QTT4'}]}];
+let cur=null,ctab='about';
+const course=id=>CATALOG.find(c=>c.id===id),enr=id=>items['enroll-'+id],doneMap=id=>enr(id)?.done||{},count=c=>c.lessons.filter((l,i)=>doneMap(c.id)[i]).length,nextL=c=>c.lessons.findIndex((l,i)=>!doneMap(c.id)[i]);
+const tid=(c,i)=>`task-L-${c}-${i}`,thumb=c=>`<img alt="" loading="lazy" src="https://i.ytimg.com/vi/${c.lessons[0].v}/hqdefault.jpg">`;
+function setLesson(cid,i,on){const e=enr(cid)||{k:'enroll',c:cid,done:{}},done={...e.done};if(on)done[i]=today();else delete done[i];save('enroll-'+cid,{...e,done});const t=items[tid(cid,i)];if(t&&t.done!==on)save(tid(cid,i),{...t,done:on,on:on?today():''})}
+function syncPlans(){if(!ready)return;CATALOG.forEach(c=>{const e=enr(c.id),p=e?.plan;if(!p||!p.days.includes(new Date().getDay()))return;
+ const used=new Set(c.lessons.map((l,i)=>i).filter(i=>items[tid(c.id,i)]?.d===today()||e.done[i]===today()));
+ c.lessons.forEach((l,i)=>{if(used.size>=p.per||e.done[i]||used.has(i))return;used.add(i);save(tid(c.id,i),{k:'task',n:'مشاهدة: '+l.t,p:2,urgent:false,done:false,d:today(),lc:c.id,li:i})})})}
+function finishDate(c,p){let left=c.lessons.length-count(c);if(!left||!p.days.length)return '';const d=new Date();for(let n=0;n<999;n++,d.setDate(d.getDate()+1))if(p.days.includes(d.getDay())&&(left-=p.per)<=0)return nice(day(d))}
+const openPending=cid=>Object.entries(items).filter(([k,t])=>t.lc===cid&&!t.done).forEach(([k])=>save(k,null));
+const ring=c=>{const v=Math.round(count(c)/c.lessons.length*100);return `<span class="pct" style="--p:${v}%">${v}%</span>`};
+const ccard=c=>`<button class="cc" data-course="${c.id}">${thumb(c)}<span><b>${c.title}</b><small>${c.cat}، عدد الدروس: ${c.lessons.length}</small></span>${enr(c.id)?ring(c):''}</button>`;
+const resume=()=>CATALOG.filter(c=>enr(c.id)&&nextL(c)>=0).map(c=>{const i=nextL(c);return `<div class="resume"><small>تابِع من حيث توقفت</small><b>${c.title}</b><small>الدرس ${i+1}: ${c.lessons[i].t}</small><button class="go" data-course="${c.id}" data-play="${i}">▶ متابعة</button></div>`}).join('');
+function coursePage(c){const p=enr(c.id)?.plan,n=nextL(c),days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ const about=`<div class="paper">${c.about.map(x=>`<p>${x}</p>`).join('')}<small>التصنيف: ${c.cat}</small></div>`+(!enr(c.id)?`<button class="go wide" data-enroll="${c.id}">أضف إلى دوراتي</button>`:`<div class="paper"><b>خطة الدراسة</b><div class="days">${[6,0,1,2,3,4,5].map(d=>`<label><input type="checkbox" data-day value="${d}" ${p?.days.includes(d)?'checked':''}>${days[d]}</label>`).join('')}</div><label>عدد الدروس في اليوم <input type="number" id="per" min="1" value="${p?.per||1}"></label><div class="form"><button class="go" data-plan="${c.id}">حفظ الخطة</button>${p?`<button data-unplan="${c.id}">إلغاء الخطة</button>`:''}</div>${p&&n>=0?`<small>الختم المتوقع: ${finishDate(c,p)}</small>`:''}</div>`);
+ const lessons=`<ol class="path">${c.lessons.map((l,i)=>{const d=doneMap(c.id)[i];return `<li class="${d?'ok':i===n?'now':''}"><i>${d?'✓':i+1}</i><div><b>${l.t}</b>${l.min?`<small>🕒 ${l.min} دقيقة</small>`:''}<div class="form"><button class="go" data-course="${c.id}" data-play="${i}">▶ شاهد</button><label><input type="checkbox" data-lesson="${i}" data-c="${c.id}" ${d?'checked':''}> أتممته</label></div><details data-d="ln-${c.id}-${i}"><summary>ملخص</summary><textarea rows="4" data-lnote="${i}" data-c="${c.id}">${esc(enr(c.id)?.notes?.[i])}</textarea></details></div></li>`}).join('')}</ol>`;
+ return `<button data-course="">→ كل الدورات</button><div class="hero">${thumb(c)}<h2>${c.title}</h2></div><div class="form">${[['about','عن الدورة'],['lessons','الدروس']].map(([v,l])=>`<button data-ctab="${v}" aria-current="${ctab===v}">${l}</button>`).join('')}</div>`+(ctab==='about'?about:lessons)}
+const own=views.courses;
+views.courses=()=>{if(cur)return coursePage(course(cur));const mine=CATALOG.filter(c=>enr(c.id)),rest=CATALOG.filter(c=>!enr(c.id));return resume()+(mine.length?'<h2>دوراتي</h2>'+mine.map(ccard).join(''):'')+(rest.length?'<h2>دورات مقترحة</h2>'+rest.map(ccard).join(''):'')+'<h2>دوراتي الخاصة</h2>'+own()};
+const home2=views.home;views.home=()=>{const h=home2(),r=resume();if(!r)return h;const m=h.indexOf('<h2 style="--c:var(--t)">مهامك');return h.slice(0,m)+r+h.slice(m)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-course],[data-ctab],[data-enroll],[data-plan],[data-unplan]');if(!b)return;const d=b.dataset;
+ if(d.ctab)ctab=d.ctab;
+ else if(d.enroll){save('enroll-'+d.enroll,{k:'enroll',c:d.enroll,done:{}});ctab='about'}
+ else if(d.plan){const days=[...document.querySelectorAll('[data-day]:checked')].map(x=>+x.value);if(!days.length)return alert('اختر يومًا واحدًا على الأقل.');openPending(d.plan);save('enroll-'+d.plan,{...enr(d.plan),plan:{days,per:Math.max(1,+$('#per').value||1)}});syncPlans()}
+ else if(d.unplan){openPending(d.unplan);const o={...enr(d.unplan)};delete o.plan;save('enroll-'+d.unplan,o)}
+ else{if(d.play!==undefined){const c=course(d.course);if(!enr(c.id))save('enroll-'+c.id,{k:'enroll',c:c.id,done:{}});cur=c.id;ctab='lessons';return openDlg(`<div id="bar"><button data-rx>✕ إغلاق</button></div><iframe title="الدرس" src="https://www.youtube-nocookie.com/embed/${c.lessons[d.play].v}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`)}
+  cur=d.course||null;ctab='about';if(cur&&tab!=='courses')return go('courses')}
+ render()});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;if(d.lesson!==undefined)setLesson(d.c,+d.lesson,el.checked);
+ else if(d.lnote!==undefined){const x=enr(d.c)||{k:'enroll',c:d.c,done:{}};save('enroll-'+d.c,{...x,notes:{...x.notes,[d.lnote]:el.value}})}
+ else if(d.a==='task'&&items[d.id]?.lc)setLesson(items[d.id].lc,items[d.id].li,el.checked)});
+setInterval(syncPlans,3000);
 /* edit */
 const FIELDS={task:{n:'الاسم',p:'الأولوية (1 عالية، 3 منخفضة)',urgent:'عاجلة؟',d:'يوم المهمة'},habit:{n:'الاسم',neg:'عادة أريد الإقلاع عنها',days:'الأيام'},book:{n:'اسم الكتاب',author:'المؤلف',type:'النوع',cat:'التصنيف'},word:{n:'الكلمة',m:'المعنى'},video:{n:'اسم القاعدة',url:'الرابط'},course:{n:'الاسم',url:'رابط الفيديو',pdf:'رابط PDF'},file:{n:'العنوان',url:'الرابط'},subj:{n:'اسم المادة'},goal:{n:'الهدف'},date:{n:'الاسم',d:'التاريخ',time:'الوقت'}};
 const dlg=document.createElement('dialog');dlg.style.cssText='background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(90vw,360px)';$('.wrap').append(dlg);let editing=null;
