@@ -192,7 +192,7 @@ views.tasks=()=>`<div class="form">${[['tasks','المهام'],['dates','لا ت
 const F={q:'',cat:'',au:'',st:''};
 const cats=()=>[...new Set(['أدب','تاريخ','علوم','دين','فلسفة','تطوير الذات','علم النفس','لغات',...all('book').map(b=>b.cat).filter(Boolean)])];
 const opts=(list,cur,first)=>`<option value="">${first}</option>`+list.map(([v,l])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l)}</option>`).join('');
-const card=b=>{const f=(k,l,t)=>`<label>${l}<input type="${t}" data-a="book" data-id="${b.id}" data-key="${k}" value="${esc(b[k])}"></label>`,area=(k,l)=>`<label>${l}<textarea rows="3" data-a="book" data-id="${b.id}" data-key="${k}">${esc(b[k])}</textarea></label>`;
+const card=b=>{const f=(k,l,t)=>`<label>${l}<input type="${t}" data-a="book" data-id="${b.id}" data-key="${k}" value="${esc(b[k])}"></label>`,area=(k,l)=>`<details data-d="${b.id}-${k}"><summary>${l}</summary><textarea rows="5" aria-label="${l}" data-a="book" data-id="${b.id}" data-key="${k}">${esc(b[k])}</textarea></details>`;
  return `<details data-d="${b.id}"><summary><span class="pct" style="--p:${pct(b)}%">${pct(b)}%</span> ${esc(b.n)} <button class="go" data-read="${b.id}">📖 اقرأ</button></summary><label>الحالة<select data-a="book" data-id="${b.id}" data-key="s">${Object.entries(ST).map(([v,l])=>`<option value="${v}" ${v===b.s?'selected':''}>${l}</option>`).join('')}</select></label>${f('from','تاريخ البداية','date')}${f('to','تاريخ النهاية','date')}${f('page','وصلت إلى صفحة','number')}${f('pages','عدد الصفحات','number')}${area('quotes','اقتباسات')}${area('idea','الفكرة الأساسية والتلخيص')}${area('memo','ملاحظاتي')}<h2>قراءة الكتاب</h2><label>ارفع ملف PDF (يُحفظ على هذا الجهاز فقط)<input type="file" accept="application/pdf" data-pdf="${b.id}"></label>${f('drive','أو الصق رابط الملف من Google Drive','url')}<div class="form">${driveId(b.drive)?`<button data-drive="${b.id}">افتح من Drive</button>`:''}</div>${del(b.id)}</details>`};
 const list=()=>{const q=F.q.trim().toLowerCase(),L=all('book').filter(b=>(!F.cat||b.cat===F.cat)&&(!F.st||b.s===F.st)&&(!F.au||(F.au==='-'?!b.author:b.author===F.au))&&(!q||[b.n,b.author,b.quotes,b.idea,b.memo].join(' ').toLowerCase().includes(q)));return `<small>${L.length} كتاب</small>`+L.map(card).join('')};
 views.books=()=>{const au=[...new Set(all('book').map(b=>b.author).filter(Boolean))].map(a=>[a,a]),sel=(k,l,o)=>`<select data-flt="${k}" aria-label="${l}">${opts(o,F[k],l)}</select>`;
@@ -280,7 +280,7 @@ const have=new Set();idb('readonly',s=>s.getAllKeys()).then(k=>k.forEach(x=>have
 let doc=null,book=null,pg=1,zoom=1,ratio=1.4,io=null,rtl=false,sel='',timer=0,rmode=pref('mo-read')||'page';
 const rs=()=>$('#rs'),say=t=>{const n=$('#rn');if(n){n.textContent=t;n.hidden=false;setTimeout(()=>n.hidden=true,2000)}};
 function openDlg(html){rd.innerHTML=html;history.pushState({l:2},'','#books');rd.showModal()}
-function keepPage(){clearTimeout(timer);timer=setTimeout(()=>{if(doc&&items[book])save(book,{...items[book],page:pg,pages:doc.numPages})},800)}
+function keepPage(){$('#pin')?.setAttribute('aria-current',+items[book]?.page===pg)}
 async function paint(el){if(el.dataset.busy)return;el.dataset.busy=1;try{const p=await doc.getPage(+el.dataset.n),w=el.clientWidth,v=p.getViewport({scale:w/p.getViewport({scale:1}).width}),c=document.createElement('canvas'),t=document.createElement('div'),r=Math.min(devicePixelRatio||1,2,4096/Math.max(w,v.height));
  c.width=v.width*r;c.height=v.height*r;c.style.cssText='width:100%;height:100%;display:block';t.className='tl';t.style.setProperty('--scale-factor',v.scale);el.style.height=v.height+'px';el.replaceChildren(c,t);
  await p.render({canvasContext:c.getContext('2d'),viewport:v,transform:[r,0,0,r,0,0]}).promise;await pdfjsLib.renderTextLayer({textContentSource:await p.getTextContent(),container:t,viewport:v,textDivs:[]}).promise;const end=document.createElement('div');end.className='endOfContent';t.append(end);t.tabIndex=-1}catch(e){delete el.dataset.busy}}
@@ -293,8 +293,8 @@ function layout(){io?.disconnect();const box=$('#pages'),w=rs().clientWidth*zoom
 function turn(n){if(n<1||n>doc.numPages)return;pg=n;layout();keepPage()}
 async function read(id){try{const file=await idb('readonly',s=>s.get(id));if(!file)return;await loadPdfjs();doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;book=id;zoom=1;pg=Math.min(Math.max(1,+items[id].page||1),doc.numPages);
  const first=await doc.getPage(1),v=first.getViewport({scale:1});ratio=v.height/v.width;const txt=(await (await doc.getPage(pg)).getTextContent()).items.map(i=>i.str).join('');rtl=/[\u0600-\u06FF]/.test(txt||items[id].n);
- openDlg(`<div id="bar" hidden><button data-rx>✕</button><button data-mode="page">صفحة بصفحة</button><button data-mode="scroll">تمرير مستمر</button><small id="pn"></small></div><div id="rs" dir="ltr"><div id="pages"></div></div><div id="sel" hidden><small id="pv" dir="auto"></small><button data-line>السطر فقط</button><button data-add="copy">نسخ</button><button data-add="quotes">اقتباس</button><button data-add="idea">تلخيص</button><button data-add="memo">ملاحظة</button></div><div id="rn" hidden></div>`);
- layout();say('اضغط على الصفحة لإظهار الخيارات');gestures()}catch(x){alert('تعذّر فتح الملف. أول مرة تحتاج اتصالًا بالإنترنت.')}}
+ openDlg(`<div id="bar" hidden><button data-rx>✕</button><button id="pin" data-pin aria-label="ضع علامة التوقف هنا">📌</button><button data-mode="page">صفحة بصفحة</button><button data-mode="scroll">تمرير مستمر</button><small id="pn"></small></div><div id="rs" dir="ltr"><div id="pages"></div></div><div id="sel" hidden><small id="pv" dir="auto"></small><button data-add="quotes">اقتباس</button><button data-add="idea">تلخيص</button><button data-add="memo">ملاحظة</button></div><div id="rn" hidden></div>`);
+ layout();keepPage();say('اضغط على الصفحة لإظهار الخيارات');gestures()}catch(x){alert('تعذّر فتح الملف. أول مرة تحتاج اتصالًا بالإنترنت.')}}
 function gestures(){const el=rs();let a=null,d0=0,k=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  el.addEventListener('touchstart',e=>{const t=e.touches;if(t.length===2){d0=dist(t);k=1;a=null}else a={x:t[0].clientX,y:t[0].clientY,at:Date.now()}},{passive:true});
  el.addEventListener('touchmove',e=>{if(e.touches.length!==2||!d0)return;e.preventDefault();k=Math.min(4/zoom,Math.max(1/zoom,dist(e.touches)/d0));const p=$('#pages');p.style.transformOrigin=`${el.scrollLeft+el.clientWidth/2}px ${el.scrollTop+el.clientHeight/2}px`;p.style.transform=`scale(${k})`},{passive:false});
@@ -309,13 +309,14 @@ rd.addEventListener('click',e=>{if(!e.target.closest('[data-line]'))return;const
  const a=span.getBoundingClientRect(),mid=a.top+a.height/2,line=[...layer.querySelectorAll('span')].map(x=>[x,x.getBoundingClientRect()]).filter(([x,r])=>x.textContent.trim()&&Math.abs(r.top+r.height/2-mid)<a.height*.5).sort((p,q)=>rtl?q[1].right-p[1].right:p[1].left-q[1].left);
  sel=line.map(([x])=>x.textContent).join(' ').replace(/\s+/g,' ').trim();getSelection().removeAllRanges();clearLine();line.forEach(([x])=>x.classList.add('hl'));$('#pv').textContent=sel;$('#sel').hidden=false});
 rd.addEventListener('pointerdown',e=>{if(e.target.closest('#sel'))e.preventDefault()});
-rd.addEventListener('close',()=>{if(doc&&items[book])save(book,{...items[book],page:pg,pages:doc.numPages});io?.disconnect();doc=null;rd.innerHTML=''});
+rd.addEventListener('close',()=>{io?.disconnect();doc=null;rd.innerHTML=''});
 async function store(id,f){try{await idb('readwrite',s=>s.put(f,id));have.add(id);say('');alert('تم رفع الكتاب. اضغط «اقرأ».')}catch(x){alert('تعذّر حفظ الملف، قد تكون مساحة الجهاز ممتلئة.')}}
 document.addEventListener('change',e=>{const id=e.target.dataset.pdf,f=id&&e.target.files[0];if(f)store(id,f)});
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-read],[data-drive],[data-rx],[data-mode],[data-add]');
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-read],[data-drive],[data-rx],[data-mode],[data-add],[data-pin]');
  const del=e.target.closest('[data-a=del]');if(del&&items[del.dataset.id]?.k==='book'&&armed===del.dataset.id)idb('readwrite',s=>s.delete(del.dataset.id)).catch(()=>{});
  if(!t)return;e.preventDefault();const d=t.dataset;
  if('rx' in d)return history.back();
+ if('pin' in d){save(book,{...items[book],page:pg,pages:doc.numPages});keepPage();return say('وضعت علامة التوقف على صفحة '+pg)}
  if(d.mode){rmode=d.mode;pref('mo-read',rmode);zoom=1;return layout()}
  if(d.add){if(d.add==='copy')await navigator.clipboard?.writeText(sel);else{const o={...items[book]};o[d.add]=(o[d.add]?o[d.add]+'\n\n':'')+`«${sel}» (ص ${pg})`;save(book,o)}getSelection().removeAllRanges();clearLine();$('#sel').hidden=true;return say('تمت الإضافة')}
  const id=d.read||d.drive,did=driveId(items[id]?.drive);
