@@ -29,6 +29,12 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--c);flex:none}
 .bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}.bar i{display:block;height:100%;background:var(--c)}
 details{background:var(--card);border-inline-start:4px solid var(--c);border-radius:10px;padding:8px 12px;margin:6px 0}
 details label{display:block;margin:8px 0}details input,details textarea,details select{display:block;width:100%;background:var(--bg)}
+.tools .out{margin-right:auto;order:9}
+#rd{width:100vw;height:100%;max-width:100vw;max-height:100%;margin:0;padding:0;border:0;background:#525659;color:var(--ink);overflow:hidden}
+#rs{position:absolute;inset:0;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain}#pages.page{min-height:100%;display:flex;flex-direction:column;justify-content:center;width:max-content;min-width:100%}
+.pp{position:relative;margin:0 auto 6px;background:#fff}.tl{position:absolute;inset:0;overflow:hidden;line-height:1}.tl span,.tl br{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;user-select:text}.tl ::selection{background:#3d8bff66}
+#bar,#sel{position:absolute;left:0;right:0;z-index:3;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;background:var(--card);padding:8px}#bar{top:0;padding-top:calc(env(safe-area-inset-top,0px) + 8px)}#sel{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#bar[hidden],#sel[hidden],#rn[hidden]{display:none}
+#rn{position:absolute;bottom:70px;left:50%;translate:-50% 0;background:#000b;color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;white-space:nowrap;pointer-events:none}#rd iframe{width:100%;height:calc(100% - 56px);margin-top:56px;border:0}
 </style>
 <div class="wrap" dir="rtl" lang="ar">
 <h1>Mo’mentum</h1><small id="date">كل يوم خطوة</small>
@@ -185,7 +191,7 @@ const F={q:'',cat:'',au:'',st:''};
 const cats=()=>[...new Set(['أدب','تاريخ','علوم','دين','فلسفة','تطوير الذات','علم النفس','لغات',...all('book').map(b=>b.cat).filter(Boolean)])];
 const opts=(list,cur,first)=>`<option value="">${first}</option>`+list.map(([v,l])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l)}</option>`).join('');
 const card=b=>{const f=(k,l,t)=>`<label>${l}<input type="${t}" data-a="book" data-id="${b.id}" data-key="${k}" value="${esc(b[k])}"></label>`,area=(k,l)=>`<label>${l}<textarea rows="3" data-a="book" data-id="${b.id}" data-key="${k}">${esc(b[k])}</textarea></label>`;
- return `<details data-d="${b.id}"><summary><span class="pct" style="--p:${pct(b)}%">${pct(b)}%</span> ${esc(b.n)} <small>(${[b.author,b.cat,ST[b.s]].filter(Boolean).map(esc).join('، ')})</small></summary><label>الحالة<select data-a="book" data-id="${b.id}" data-key="s">${Object.entries(ST).map(([v,l])=>`<option value="${v}" ${v===b.s?'selected':''}>${l}</option>`).join('')}</select></label>${f('from','تاريخ البداية','date')}${f('to','تاريخ النهاية','date')}${f('page','وصلت إلى صفحة','number')}${f('pages','عدد الصفحات','number')}${area('quotes','اقتباسات')}${area('idea','الفكرة الأساسية والتلخيص')}${area('memo','ملاحظاتي')}<h2>قراءة الكتاب</h2><label>ارفع ملف PDF (يُحفظ على هذا الجهاز فقط)<input type="file" accept="application/pdf" data-pdf="${b.id}"></label>${f('drive','أو الصق رابط الملف من Google Drive','url')}<div class="form"><button class="go" data-read="${b.id}">📖 اقرأ من الجهاز</button>${driveId(b.drive)?`<button data-drive="${b.id}">افتح من Drive</button>`:''}</div>${del(b.id)}</details>`};
+ return `<details data-d="${b.id}"><summary><span class="pct" style="--p:${pct(b)}%">${pct(b)}%</span> ${esc(b.n)} <button class="go" data-read="${b.id}">📖 اقرأ</button></summary><label>الحالة<select data-a="book" data-id="${b.id}" data-key="s">${Object.entries(ST).map(([v,l])=>`<option value="${v}" ${v===b.s?'selected':''}>${l}</option>`).join('')}</select></label>${f('from','تاريخ البداية','date')}${f('to','تاريخ النهاية','date')}${f('page','وصلت إلى صفحة','number')}${f('pages','عدد الصفحات','number')}${area('quotes','اقتباسات')}${area('idea','الفكرة الأساسية والتلخيص')}${area('memo','ملاحظاتي')}<h2>قراءة الكتاب</h2><label>ارفع ملف PDF (يُحفظ على هذا الجهاز فقط)<input type="file" accept="application/pdf" data-pdf="${b.id}"></label>${f('drive','أو الصق رابط الملف من Google Drive','url')}<div class="form">${driveId(b.drive)?`<button data-drive="${b.id}">افتح من Drive</button>`:''}</div>${del(b.id)}</details>`};
 const list=()=>{const q=F.q.trim().toLowerCase(),L=all('book').filter(b=>(!F.cat||b.cat===F.cat)&&(!F.st||b.s===F.st)&&(!F.au||(F.au==='-'?!b.author:b.author===F.au))&&(!q||[b.n,b.author,b.quotes,b.idea,b.memo].join(' ').toLowerCase().includes(q)));return `<small>${L.length} كتاب</small>`+L.map(card).join('')};
 views.books=()=>{const au=[...new Set(all('book').map(b=>b.author).filter(Boolean))].map(a=>[a,a]),sel=(k,l,o)=>`<select data-flt="${k}" aria-label="${l}">${opts(o,F[k],l)}</select>`;
  return form('book',inp('n','اسم الكتاب','text','required')+inp('author','المؤلف (اختياري)')+inp('cat','التصنيف','text','list="cats"'),'أضف كتابًا')+`<datalist id="cats">${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist><h2>بحث وفلترة</h2><div class="form"><input type="search" data-flt="q" placeholder="ابحث في المكتبة" aria-label="بحث" value="${esc(F.q)}">${sel('cat','كل التصنيفات',cats().map(c=>[c,c]))}${sel('au','كل المؤلفين',[['-','بدون مؤلف'],...au])}${sel('st','كل الحالات',Object.entries(ST))}</div><div id="list">${list()}</div>`};
@@ -267,23 +273,48 @@ const driveId=u=>(String(u||'').match(/drive\.google\.com\/(?:file\/d\/|open\?id
 const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('mo-books',1);o.onupgradeneeded=()=>o.result.createObjectStore('pdf');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('pdf',mode),r=fn(t.objectStore('pdf'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)}});
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const loadPdfjs=()=>window.pdfjsLib?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=PDFJS+'pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';ok()};s.onerror=()=>{s.remove();no(new Error('net'))};document.head.append(s)});
-const rd=document.createElement('dialog');rd.style.cssText='width:100vw;height:100%;max-width:100vw;max-height:100%;margin:0;padding:8px;border:0;background:var(--bg);color:var(--ink)';document.body.append(rd);
-let doc=null,pg=1,zoom=1,book=null,busy=false;
-function openReader(body,bar){rd.innerHTML=`<div class="form" style="justify-content:center;position:sticky;top:0;background:var(--bg)"><button data-rx>✕ إغلاق</button>${bar}</div>${body}`;history.pushState({l:2},'','#books');rd.showModal()}
-async function draw(){if(busy||!doc)return;busy=true;try{const p=await doc.getPage(pg),w=(rd.clientWidth-16)*zoom,v=p.getViewport({scale:w/p.getViewport({scale:1}).width}),c=$('#cv'),r=Math.min(devicePixelRatio||1,2);c.width=v.width*r;c.height=v.height*r;c.style.width=v.width+'px';await p.render({canvasContext:c.getContext('2d'),viewport:v,transform:[r,0,0,r,0,0]}).promise;$('#pn').textContent=pg+' من '+doc.numPages}finally{busy=false}}
-function turn(n){if(busy||!doc||n<1||n>doc.numPages)return;pg=n;draw();rd.scrollTop=0;save(book,{...items[book],page:pg,pages:doc.numPages})}
-document.addEventListener('change',async e=>{const id=e.target.dataset.pdf,f=id&&e.target.files[0];if(!f)return;try{await idb('readwrite',s=>s.put(f,id));alert('تم حفظ الملف على هذا الجهاز.')}catch(x){alert('تعذّر حفظ الملف، قد تكون مساحة الجهاز ممتلئة.')}});
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-read],[data-drive],[data-rx],[data-pg],[data-z]');
+const rd=document.createElement('dialog');rd.id='rd';document.body.append(rd);
+const have=new Set();idb('readonly',s=>s.getAllKeys()).then(k=>k.forEach(x=>have.add(x))).catch(()=>{});
+let doc=null,book=null,pg=1,zoom=1,ratio=1.4,io=null,rtl=false,sel='',timer=0,rmode=pref('mo-read')||'page';
+const rs=()=>$('#rs'),say=t=>{const n=$('#rn');if(n){n.textContent=t;n.hidden=false;setTimeout(()=>n.hidden=true,2000)}};
+function openDlg(html){rd.innerHTML=html;history.pushState({l:2},'','#books');rd.showModal()}
+function keepPage(){clearTimeout(timer);timer=setTimeout(()=>{if(doc&&items[book])save(book,{...items[book],page:pg,pages:doc.numPages})},800)}
+async function paint(el){if(el.dataset.busy)return;el.dataset.busy=1;try{const p=await doc.getPage(+el.dataset.n),w=el.clientWidth,v=p.getViewport({scale:w/p.getViewport({scale:1}).width}),c=document.createElement('canvas'),t=document.createElement('div'),r=Math.min(devicePixelRatio||1,2,4096/Math.max(w,v.height));
+ c.width=v.width*r;c.height=v.height*r;c.style.cssText='width:100%;height:100%;display:block';t.className='tl';t.style.setProperty('--scale-factor',v.scale);el.style.height=v.height+'px';el.replaceChildren(c,t);
+ await p.render({canvasContext:c.getContext('2d'),viewport:v,transform:[r,0,0,r,0,0]}).promise;await pdfjsLib.renderTextLayer({textContentSource:await p.getTextContent(),container:t,viewport:v,textDivs:[]}).promise}catch(e){delete el.dataset.busy}}
+function layout(){io?.disconnect();const box=$('#pages'),w=rs().clientWidth*zoom,mk=n=>`<div class="pp" data-n="${n}" style="width:${w}px;height:${w*ratio}px"></div>`;
+ box.className=rmode;box.innerHTML=rmode==='page'?mk(pg):Array.from({length:doc.numPages},(_,i)=>mk(i+1)).join('');
+ $('#pn').textContent=pg+' / '+doc.numPages;rd.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-current',b.dataset.mode===rmode));
+ if(rmode==='page'){rs().scrollTo(0,0);return paint(box.firstChild)}
+ rs().scrollTop=box.children[pg-1].offsetTop;
+ io=new IntersectionObserver(L=>L.forEach(x=>{if(x.isIntersecting)paint(x.target);else{x.target.replaceChildren();delete x.target.dataset.busy}}),{root:rs(),rootMargin:'120% 0px'});[...box.children].forEach(c=>io.observe(c))}
+function turn(n){if(n<1||n>doc.numPages)return;pg=n;layout();keepPage()}
+async function read(id){try{const file=await idb('readonly',s=>s.get(id));if(!file)return;await loadPdfjs();doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;book=id;zoom=1;pg=Math.min(Math.max(1,+items[id].page||1),doc.numPages);
+ const first=await doc.getPage(1),v=first.getViewport({scale:1});ratio=v.height/v.width;const txt=(await (await doc.getPage(pg)).getTextContent()).items.map(i=>i.str).join('');rtl=/[\u0600-\u06FF]/.test(txt||items[id].n);
+ openDlg(`<div id="bar" hidden><button data-rx>✕</button><button data-mode="page">صفحة بصفحة</button><button data-mode="scroll">تمرير مستمر</button><small id="pn"></small></div><div id="rs" dir="ltr"><div id="pages"></div></div><div id="sel" hidden><button data-add="copy">نسخ</button><button data-add="quotes">اقتباس</button><button data-add="idea">تلخيص</button><button data-add="memo">ملاحظة</button></div><div id="rn" hidden></div>`);
+ layout();say('اضغط على الصفحة لإظهار الخيارات');gestures()}catch(x){alert('تعذّر فتح الملف. أول مرة تحتاج اتصالًا بالإنترنت.')}}
+function gestures(){const el=rs();let a=null,d0=0,k=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ el.addEventListener('touchstart',e=>{const t=e.touches;if(t.length===2){d0=dist(t);k=1;a=null}else a={x:t[0].clientX,y:t[0].clientY,at:Date.now()}},{passive:true});
+ el.addEventListener('touchmove',e=>{if(e.touches.length!==2||!d0)return;e.preventDefault();k=Math.min(4/zoom,Math.max(1/zoom,dist(e.touches)/d0));const p=$('#pages');p.style.transformOrigin=`${el.scrollLeft+el.clientWidth/2}px ${el.scrollTop+el.clientHeight/2}px`;p.style.transform=`scale(${k})`},{passive:false});
+ el.addEventListener('touchend',e=>{if(d0){if(e.touches.length)return;const x=(el.scrollLeft+el.clientWidth/2)*k,y=(el.scrollTop+el.clientHeight/2)*k;d0=0;a=null;$('#pages').style.transform='';zoom*=k;layout();el.scrollTo(x-el.clientWidth/2,y-el.clientHeight/2);return}
+  if(!a||rmode!=='page'||zoom>1.05||String(getSelection())||Date.now()-a.at>500)return;const t=e.changedTouches[0],dx=t.clientX-a.x;if(Math.abs(dx)>60&&Math.abs(dx)>1.5*Math.abs(t.clientY-a.y))turn(pg+((dx>0)===rtl?1:-1))},{passive:true});
+ el.addEventListener('click',()=>{if(!String(getSelection()))$('#bar').hidden=!$('#bar').hidden});
+ el.addEventListener('scroll',()=>{if(rmode!=='scroll')return;const mid=el.scrollTop+el.clientHeight/2,c=[...$('#pages').children].find(c=>c.offsetTop+c.offsetHeight>mid);if(c&&+c.dataset.n!==pg){pg=+c.dataset.n;$('#pn').textContent=pg+' / '+doc.numPages;keepPage()}},{passive:true})}
+document.addEventListener('selectionchange',()=>{const b=$('#sel');if(!b)return;const s=getSelection(),t=String(s).trim();if(t&&rs()?.contains(s.anchorNode)){sel=t;b.hidden=false}else b.hidden=true});
+rd.addEventListener('pointerdown',e=>{if(e.target.closest('#sel'))e.preventDefault()});
+rd.addEventListener('close',()=>{if(doc&&items[book])save(book,{...items[book],page:pg,pages:doc.numPages});io?.disconnect();doc=null;rd.innerHTML=''});
+async function store(id,f){try{await idb('readwrite',s=>s.put(f,id));have.add(id);say('');alert('تم رفع الكتاب. اضغط «اقرأ».')}catch(x){alert('تعذّر حفظ الملف، قد تكون مساحة الجهاز ممتلئة.')}}
+document.addEventListener('change',e=>{const id=e.target.dataset.pdf,f=id&&e.target.files[0];if(f)store(id,f)});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-read],[data-drive],[data-rx],[data-mode],[data-add]');
  const del=e.target.closest('[data-a=del]');if(del&&items[del.dataset.id]?.k==='book'&&armed===del.dataset.id)idb('readwrite',s=>s.delete(del.dataset.id)).catch(()=>{});
- if(!t)return;const d=t.dataset;
+ if(!t)return;e.preventDefault();const d=t.dataset;
  if('rx' in d)return history.back();
- if(d.pg)return turn(pg+ +d.pg);
- if(d.z){zoom=Math.min(3,Math.max(1,zoom+ +d.z));return draw()}
- if(d.drive){const id=driveId(items[d.drive].drive);return openReader(`<iframe title="الكتاب" src="https://drive.google.com/file/d/${id}/preview" style="width:100%;height:calc(100% - 60px);border:0"></iframe>`,'')}
- try{const file=await idb('readonly',s=>s.get(d.read));if(!file)return alert('لا يوجد ملف لهذا الكتاب على هذا الجهاز. ارفعه أولًا.');
-  await loadPdfjs();doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;book=d.read;zoom=1;pg=Math.min(Math.max(1,+items[book].page||1),doc.numPages);
-  openReader('<div dir="ltr" style="overflow:auto"><canvas id="cv" style="display:block;margin:auto"></canvas></div>','<button data-pg="-1">السابقة</button><small id="pn"></small><button data-pg="1">التالية</button><button data-z="-0.25">➖</button><button data-z="0.25">➕</button>');draw()}
- catch(x){alert('تعذّر فتح الملف. أول مرة تحتاج اتصالًا بالإنترنت.')}},true);
+ if(d.mode){rmode=d.mode;pref('mo-read',rmode);zoom=1;return layout()}
+ if(d.add){if(d.add==='copy')await navigator.clipboard?.writeText(sel);else{const o={...items[book]};o[d.add]=(o[d.add]?o[d.add]+'\n\n':'')+`«${sel}» (ص ${pg})`;save(book,o)}getSelection().removeAllRanges();return say('تمت الإضافة')}
+ const id=d.read||d.drive,did=driveId(items[id]?.drive);
+ if(d.read&&have.has(id))return read(id);
+ if(did)return openDlg(`<div id="bar"><button data-rx>✕ إغلاق</button></div><iframe title="الكتاب" src="https://drive.google.com/file/d/${did}/preview"></iframe>`);
+ const i=document.createElement('input');i.type='file';i.accept='application/pdf';i.onchange=()=>i.files[0]&&store(id,i.files[0]);$('#toast').textContent='ارفع الكتاب أولًا';$('#toast').classList.add('on');setTimeout(()=>{$('#toast').classList.remove('on');$('#toast').textContent='أحسنت، خطوة جديدة!'},2000);i.click()},true);
 /* edit */
 const FIELDS={task:{n:'الاسم',p:'الأولوية (1 عالية، 3 منخفضة)',urgent:'عاجلة؟',d:'يوم المهمة'},habit:{n:'الاسم',neg:'عادة أريد الإقلاع عنها',days:'الأيام'},book:{n:'اسم الكتاب',author:'المؤلف',cat:'التصنيف'},word:{n:'الكلمة',m:'المعنى'},video:{n:'اسم القاعدة',url:'الرابط'},course:{n:'الاسم',url:'رابط الفيديو',pdf:'رابط PDF'},file:{n:'العنوان',url:'الرابط'},subj:{n:'اسم المادة'},goal:{n:'الهدف'},date:{n:'الاسم',d:'التاريخ',time:'الوقت'}};
 const dlg=document.createElement('dialog');dlg.style.cssText='background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(90vw,360px)';$('.wrap').append(dlg);let editing=null;
@@ -297,7 +328,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
  firebase.initializeApp(FB);
  const au=firebase.auth(),db=firebase.firestore();db.enablePersistence().catch(()=>{});
  let stop=null;
- const out=document.createElement('button');out.textContent='خروج';out.onclick=()=>au.signOut();$('.tools').append(out);
+ const out=document.createElement('button');out.textContent='خروج';out.className='out';out.onclick=()=>au.signOut();$('.tools').append(out);
  au.onAuthStateChanged(u=>{
   if(stop)stop();stop=null;items={};ready=false;col=null;$('#nav').hidden=out.hidden=!u;
   if(!u){msg('');$('#v').innerHTML='<div class="form" style="flex-direction:column"><input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="email" dir="ltr"><div class="pwbox" dir="ltr"><input id="pw" type="password" placeholder="كلمة السر (6 أحرف على الأقل)" autocomplete="current-password" dir="ltr"><button type="button" data-eye aria-label="إظهار كلمة السر">👁️</button></div><button class="go" data-au="in">تسجيل الدخول</button><button data-au="up">إنشاء حساب جديد</button><button data-au="reset">نسيت كلمة السر</button></div>';return}
