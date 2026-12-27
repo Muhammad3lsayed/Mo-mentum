@@ -8,7 +8,7 @@
 :root{color-scheme:light;--bg:#f3f5f8;--card:#fff;--ink:#172033;--mut:#667085;--line:#e1e5ec;--h:#3d52a0;--t:#b4532a;--b:#17765f;--r:#7c3f8c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111726;--card:#1a2234;--ink:#eef1f7;--mut:#9aa4b8;--line:#2c364d;--h:#93a5f0;--t:#f0a07c;--b:#65cdb0;--r:#d39ae0}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#111726;--card:#1a2234;--ink:#eef1f7;--mut:#9aa4b8;--line:#2c364d;--h:#93a5f0;--t:#f0a07c;--b:#65cdb0;--r:#d39ae0}
-*{box-sizing:border-box}body{--c:var(--h)}nav[hidden]{display:none!important}button{transition:transform .12s,filter .12s;-webkit-tap-highlight-color:transparent}button:active{transform:scale(.93);filter:brightness(1.12)}@media(prefers-reduced-motion:reduce){button{transition:none}}.pwbox{position:relative;display:flex}.pwbox input{flex:1;padding-right:48px}.pwbox button{position:absolute;right:4px;top:4px;bottom:4px;border:0;padding:0 10px;background:none}
+*{box-sizing:border-box}body{--c:var(--h)}html,body{overflow-x:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}.wrap{overflow-x:clip}nav[hidden]{display:none!important}button{transition:transform .12s,filter .12s;-webkit-tap-highlight-color:transparent}button:active{transform:scale(.93);filter:brightness(1.12)}@media(prefers-reduced-motion:reduce){button{transition:none}}.pwbox{position:relative;display:flex}.pwbox input{flex:1;padding-right:48px}.pwbox button{position:absolute;right:4px;top:4px;bottom:4px;border:0;padding:0 10px;background:none}
 :root{--l:light-dark(#1f6f9f,#7cc4ee);--k:light-dark(#8a6212,#e5bd6a);--s:light-dark(#a33d5e,#ef93ad);--g:light-dark(#4d6b23,#b0d27c)}a{color:var(--c)}.card{display:block;width:100%;min-height:150px;font-size:24px;margin:8px 0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Alexandria,Tahoma,sans-serif}
 .wrap{max-width:860px;margin:auto;padding:12px;display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:12px;grid-template-rows:auto auto auto auto 1fr;align-content:start}.wrap>*{grid-column:2}
@@ -78,7 +78,7 @@ const views={
 home(){
  const w=dayDoc().done,T=all('task'),H=all('habit').filter(h=>due(h,new Date())),B=all('book');
  const open=sorted().filter(t=>tday(t)===today());
- return fast()+'<div class="rings">'+bar('h','العبادات',w.length,WORSHIP.length)+bar('t','مهام اليوم',T.filter(t=>t.done&&tday(t)===today()).length,T.filter(t=>tday(t)===today()).length)+bar('b','عادات اليوم',H.filter(h=>!h.neg&&h.log.includes(today())).length,H.filter(h=>!h.neg).length)+bar('r','الكتب المتممة',B.filter(b=>b.s==='end').length,B.length)+'</div><form class="form" data-f="task"><input name="n" required placeholder="أضف مهمة سريعة" aria-label="مهمة سريعة"><input type="hidden" name="p" value="2"><button class="go" style="--c:var(--t)">أضف</button></form>'
+ return (window.Notification&&Notification.permission==='granted'?'':fast())+'<div class="rings">'+bar('h','العبادات',w.length,WORSHIP.length)+bar('t','مهام اليوم',T.filter(t=>t.done&&tday(t)===today()).length,T.filter(t=>tday(t)===today()).length)+bar('b','عادات اليوم',H.filter(h=>!h.neg&&h.log.includes(today())).length,H.filter(h=>!h.neg).length)+bar('r','الكتب المتممة',B.filter(b=>b.s==='end').length,B.length)+'</div><form class="form" data-f="task"><input name="n" required placeholder="أضف مهمة سريعة" aria-label="مهمة سريعة"><input type="hidden" name="p" value="2"><button class="go" style="--c:var(--t)">أضف</button></form>'
  +`<h2 style="--c:var(--h)">وِرد اليوم</h2>`+WORSHIP.map(n=>check('h',w.includes(n),'worship',n,n)).join('')
  +`<h2 style="--c:var(--t)">مهامك</h2>`+(open.map(t=>taskRow(t)).join('')||'<p class="mut">لا توجد مهام معلّقة. أضف مهمة من قسم المهام.</p>')
  +`<h2 style="--c:var(--b)">عاداتك</h2>`+(H.map(h=>habitRow(h)).join('')||'<p class="mut">أضف أول عادة من قسم العادات.</p>');
@@ -185,7 +185,7 @@ const F={q:'',cat:'',au:'',st:''};
 const cats=()=>[...new Set(['أدب','تاريخ','علوم','دين','فلسفة','تطوير الذات','علم النفس','لغات',...all('book').map(b=>b.cat).filter(Boolean)])];
 const opts=(list,cur,first)=>`<option value="">${first}</option>`+list.map(([v,l])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l)}</option>`).join('');
 const card=b=>{const f=(k,l,t)=>`<label>${l}<input type="${t}" data-a="book" data-id="${b.id}" data-key="${k}" value="${esc(b[k])}"></label>`,area=(k,l)=>`<label>${l}<textarea rows="3" data-a="book" data-id="${b.id}" data-key="${k}">${esc(b[k])}</textarea></label>`;
- return `<details data-d="${b.id}"><summary><span class="pct" style="--p:${pct(b)}%">${pct(b)}%</span> ${esc(b.n)} <small>(${[b.author,b.cat,ST[b.s]].filter(Boolean).map(esc).join('، ')})</small></summary><label>الحالة<select data-a="book" data-id="${b.id}" data-key="s">${Object.entries(ST).map(([v,l])=>`<option value="${v}" ${v===b.s?'selected':''}>${l}</option>`).join('')}</select></label>${f('from','تاريخ البداية','date')}${f('to','تاريخ النهاية','date')}${f('page','وصلت إلى صفحة','number')}${f('pages','عدد الصفحات','number')}${area('quotes','اقتباسات')}${area('idea','الفكرة الأساسية والتلخيص')}${area('memo','ملاحظاتي')}${del(b.id)}</details>`};
+ return `<details data-d="${b.id}"><summary><span class="pct" style="--p:${pct(b)}%">${pct(b)}%</span> ${esc(b.n)} <small>(${[b.author,b.cat,ST[b.s]].filter(Boolean).map(esc).join('، ')})</small></summary><label>الحالة<select data-a="book" data-id="${b.id}" data-key="s">${Object.entries(ST).map(([v,l])=>`<option value="${v}" ${v===b.s?'selected':''}>${l}</option>`).join('')}</select></label>${f('from','تاريخ البداية','date')}${f('to','تاريخ النهاية','date')}${f('page','وصلت إلى صفحة','number')}${f('pages','عدد الصفحات','number')}${area('quotes','اقتباسات')}${area('idea','الفكرة الأساسية والتلخيص')}${area('memo','ملاحظاتي')}<h2>قراءة الكتاب</h2><label>ارفع ملف PDF (يُحفظ على هذا الجهاز فقط)<input type="file" accept="application/pdf" data-pdf="${b.id}"></label>${f('drive','أو الصق رابط الملف من Google Drive','url')}<div class="form"><button class="go" data-read="${b.id}">📖 اقرأ من الجهاز</button>${driveId(b.drive)?`<button data-drive="${b.id}">افتح من Drive</button>`:''}</div>${del(b.id)}</details>`};
 const list=()=>{const q=F.q.trim().toLowerCase(),L=all('book').filter(b=>(!F.cat||b.cat===F.cat)&&(!F.st||b.s===F.st)&&(!F.au||(F.au==='-'?!b.author:b.author===F.au))&&(!q||[b.n,b.author,b.quotes,b.idea,b.memo].join(' ').toLowerCase().includes(q)));return `<small>${L.length} كتاب</small>`+L.map(card).join('')};
 views.books=()=>{const au=[...new Set(all('book').map(b=>b.author).filter(Boolean))].map(a=>[a,a]),sel=(k,l,o)=>`<select data-flt="${k}" aria-label="${l}">${opts(o,F[k],l)}</select>`;
  return form('book',inp('n','اسم الكتاب','text','required')+inp('author','المؤلف (اختياري)')+inp('cat','التصنيف','text','list="cats"'),'أضف كتابًا')+`<datalist id="cats">${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist><h2>بحث وفلترة</h2><div class="form"><input type="search" data-flt="q" placeholder="ابحث في المكتبة" aria-label="بحث" value="${esc(F.q)}">${sel('cat','كل التصنيفات',cats().map(c=>[c,c]))}${sel('au','كل المؤلفين',[['-','بدون مؤلف'],...au])}${sel('st','كل الحالات',Object.entries(ST))}</div><div id="list">${list()}</div>`};
@@ -246,12 +246,44 @@ new MutationObserver(quiet).observe(document.body,{childList:true,subtree:true})
 /* eye, transitions, swipe */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-eye]');if(!b)return;const i=$('#pw'),show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'🙈':'👁️';b.setAttribute('aria-label',show?'إخفاء كلمة السر':'إظهار كلمة السر')});
 let shown=tab;new MutationObserver(()=>{if(shown===tab)return;const next=TABS.findIndex(t=>t[0]===tab)>TABS.findIndex(t=>t[0]===shown);shown=tab;
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#v').animate([{opacity:0,transform:`translateX(${next?-32:32}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#v').animate([{opacity:.2},{opacity:1}],{duration:220,easing:'ease-out'});
  if(top_)$('#nav [aria-current=true]')?.scrollIntoView({inline:'center',block:'nearest'})}).observe($('#v'),{childList:true});
 let sx=null,sy=0;const wrap=$('.wrap');
 document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=null;if(!top_||!ready||e.touches.length>1||e.target.closest('input,textarea,select,dialog,nav')||t.clientX<30||t.clientX>innerWidth-30)return;sx=t.clientX;sy=t.clientY},{passive:true});
 document.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;
  const n=TABS[TABS.findIndex(x=>x[0]===tab)+(dx>0?1:-1)];if(n)go(n[0])},{passive:true});
+/* daily reminders */
+const remAt=()=>pref('mo-rem')||'20:00';
+const home1=views.home;views.home=()=>{const d=today().replace(/-/g,''),t=remAt().replace(':','')+'00';return home1()+`<h2 style="--c:var(--h)">التذكير اليومي</h2><div class="form"><input type="time" data-rem value="${remAt()}" aria-label="وقت التذكير اليومي"><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('راجع يومك في Mo’mentum')}&dates=${d}T${t}/${d}T${t}&recur=RRULE:FREQ%3DDAILY">أضفه لتقويم الموبايل</a></div>`};
+document.addEventListener('change',e=>{if(e.target.dataset.rem===undefined||!e.target.value)return;pref('mo-rem',e.target.value);pref('mo-rem-sent','')});
+function remind(){const n=new Date(),now=two(n.getHours())+':'+two(n.getMinutes());
+ if(!ready||!window.Notification||Notification.permission!=='granted'||now<remAt()||pref('mo-rem-sent')===today())return;pref('mo-rem-sent',today());
+ const f=fast().replace(/<[^>]*>/g,'');if(f)notify('🌙 تذكير بالصيام',f.replace('تذكير بالصيام: ',''));
+ all('task').filter(t=>!t.done&&tday(t)===today()).forEach(t=>notify('✅ مهامك',`ماذا عن مهمة «${t.n}»؟`));
+ all('habit').filter(x=>due(x,n)&&!x.log.includes(today())).forEach(x=>notify('🌱 عاداتك',x.neg?`هل نجحت اليوم في الإقلاع عن «${x.n}»؟`:`هل التزمت اليوم بـ«${x.n}»؟`))}
+setInterval(remind,30000);
+/* reader */
+const driveId=u=>(String(u||'').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/)||[])[1];
+const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('mo-books',1);o.onupgradeneeded=()=>o.result.createObjectStore('pdf');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('pdf',mode),r=fn(t.objectStore('pdf'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)}});
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const loadPdfjs=()=>window.pdfjsLib?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=PDFJS+'pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';ok()};s.onerror=()=>{s.remove();no(new Error('net'))};document.head.append(s)});
+const rd=document.createElement('dialog');rd.style.cssText='width:100vw;height:100%;max-width:100vw;max-height:100%;margin:0;padding:8px;border:0;background:var(--bg);color:var(--ink)';document.body.append(rd);
+let doc=null,pg=1,zoom=1,book=null,busy=false;
+function openReader(body,bar){rd.innerHTML=`<div class="form" style="justify-content:center;position:sticky;top:0;background:var(--bg)"><button data-rx>✕ إغلاق</button>${bar}</div>${body}`;history.pushState({l:2},'','#books');rd.showModal()}
+async function draw(){if(busy||!doc)return;busy=true;try{const p=await doc.getPage(pg),w=(rd.clientWidth-16)*zoom,v=p.getViewport({scale:w/p.getViewport({scale:1}).width}),c=$('#cv'),r=Math.min(devicePixelRatio||1,2);c.width=v.width*r;c.height=v.height*r;c.style.width=v.width+'px';await p.render({canvasContext:c.getContext('2d'),viewport:v,transform:[r,0,0,r,0,0]}).promise;$('#pn').textContent=pg+' من '+doc.numPages}finally{busy=false}}
+function turn(n){if(busy||!doc||n<1||n>doc.numPages)return;pg=n;draw();rd.scrollTop=0;save(book,{...items[book],page:pg,pages:doc.numPages})}
+document.addEventListener('change',async e=>{const id=e.target.dataset.pdf,f=id&&e.target.files[0];if(!f)return;try{await idb('readwrite',s=>s.put(f,id));alert('تم حفظ الملف على هذا الجهاز.')}catch(x){alert('تعذّر حفظ الملف، قد تكون مساحة الجهاز ممتلئة.')}});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-read],[data-drive],[data-rx],[data-pg],[data-z]');
+ const del=e.target.closest('[data-a=del]');if(del&&items[del.dataset.id]?.k==='book'&&armed===del.dataset.id)idb('readwrite',s=>s.delete(del.dataset.id)).catch(()=>{});
+ if(!t)return;const d=t.dataset;
+ if('rx' in d)return history.back();
+ if(d.pg)return turn(pg+ +d.pg);
+ if(d.z){zoom=Math.min(3,Math.max(1,zoom+ +d.z));return draw()}
+ if(d.drive){const id=driveId(items[d.drive].drive);return openReader(`<iframe title="الكتاب" src="https://drive.google.com/file/d/${id}/preview" style="width:100%;height:calc(100% - 60px);border:0"></iframe>`,'')}
+ try{const file=await idb('readonly',s=>s.get(d.read));if(!file)return alert('لا يوجد ملف لهذا الكتاب على هذا الجهاز. ارفعه أولًا.');
+  await loadPdfjs();doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;book=d.read;zoom=1;pg=Math.min(Math.max(1,+items[book].page||1),doc.numPages);
+  openReader('<div dir="ltr" style="overflow:auto"><canvas id="cv" style="display:block;margin:auto"></canvas></div>','<button data-pg="-1">السابقة</button><small id="pn"></small><button data-pg="1">التالية</button><button data-z="-0.25">➖</button><button data-z="0.25">➕</button>');draw()}
+ catch(x){alert('تعذّر فتح الملف. أول مرة تحتاج اتصالًا بالإنترنت.')}},true);
 /* edit */
 const FIELDS={task:{n:'الاسم',p:'الأولوية (1 عالية، 3 منخفضة)',urgent:'عاجلة؟',d:'يوم المهمة'},habit:{n:'الاسم',neg:'عادة أريد الإقلاع عنها',days:'الأيام'},book:{n:'اسم الكتاب',author:'المؤلف',cat:'التصنيف'},word:{n:'الكلمة',m:'المعنى'},video:{n:'اسم القاعدة',url:'الرابط'},course:{n:'الاسم',url:'رابط الفيديو',pdf:'رابط PDF'},file:{n:'العنوان',url:'الرابط'},subj:{n:'اسم المادة'},goal:{n:'الهدف'},date:{n:'الاسم',d:'التاريخ',time:'الوقت'}};
 const dlg=document.createElement('dialog');dlg.style.cssText='background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(90vw,360px)';$('.wrap').append(dlg);let editing=null;
