@@ -35,6 +35,8 @@ details label{display:block;margin:8px 0}details input,details textarea,details 
 .pp{position:relative;margin:0 auto 6px;background:#fff}.tl{position:absolute;inset:0;overflow:hidden;line-height:1}.tl span,.tl br{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;user-select:text}.tl ::selection{background:#3d8bff66}
 #bar,#sel{position:absolute;left:0;right:0;z-index:3;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;background:var(--card);padding:8px}#bar{top:0;padding-top:calc(env(safe-area-inset-top,0px) + 8px)}#sel{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#bar[hidden],#sel[hidden],#rn[hidden]{display:none}
 #rn{position:absolute;bottom:70px;left:50%;translate:-50% 0;background:#000b;color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;white-space:nowrap;pointer-events:none}#rd iframe{width:100%;height:calc(100% - 56px);margin-top:56px;border:0}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.tl{-webkit-user-select:none;user-select:none}.tl span{-webkit-user-select:text;user-select:text}.tl .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:-1;user-select:none;cursor:default}.tl.active .endOfContent{top:0}.tl span.hl{background:#ffc83d66}#pv{width:100%;text-align:center;max-height:3.4em;overflow:auto}
 </style>
 <div class="wrap" dir="rtl" lang="ar">
 <h1>Mo’mentum</h1><small id="date">كل يوم خطوة</small>
@@ -281,7 +283,7 @@ function openDlg(html){rd.innerHTML=html;history.pushState({l:2},'','#books');rd
 function keepPage(){clearTimeout(timer);timer=setTimeout(()=>{if(doc&&items[book])save(book,{...items[book],page:pg,pages:doc.numPages})},800)}
 async function paint(el){if(el.dataset.busy)return;el.dataset.busy=1;try{const p=await doc.getPage(+el.dataset.n),w=el.clientWidth,v=p.getViewport({scale:w/p.getViewport({scale:1}).width}),c=document.createElement('canvas'),t=document.createElement('div'),r=Math.min(devicePixelRatio||1,2,4096/Math.max(w,v.height));
  c.width=v.width*r;c.height=v.height*r;c.style.cssText='width:100%;height:100%;display:block';t.className='tl';t.style.setProperty('--scale-factor',v.scale);el.style.height=v.height+'px';el.replaceChildren(c,t);
- await p.render({canvasContext:c.getContext('2d'),viewport:v,transform:[r,0,0,r,0,0]}).promise;await pdfjsLib.renderTextLayer({textContentSource:await p.getTextContent(),container:t,viewport:v,textDivs:[]}).promise}catch(e){delete el.dataset.busy}}
+ await p.render({canvasContext:c.getContext('2d'),viewport:v,transform:[r,0,0,r,0,0]}).promise;await pdfjsLib.renderTextLayer({textContentSource:await p.getTextContent(),container:t,viewport:v,textDivs:[]}).promise;const end=document.createElement('div');end.className='endOfContent';t.append(end);t.tabIndex=-1}catch(e){delete el.dataset.busy}}
 function layout(){io?.disconnect();const box=$('#pages'),w=rs().clientWidth*zoom,mk=n=>`<div class="pp" data-n="${n}" style="width:${w}px;height:${w*ratio}px"></div>`;
  box.className=rmode;box.innerHTML=rmode==='page'?mk(pg):Array.from({length:doc.numPages},(_,i)=>mk(i+1)).join('');
  $('#pn').textContent=pg+' / '+doc.numPages;rd.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-current',b.dataset.mode===rmode));
@@ -291,16 +293,21 @@ function layout(){io?.disconnect();const box=$('#pages'),w=rs().clientWidth*zoom
 function turn(n){if(n<1||n>doc.numPages)return;pg=n;layout();keepPage()}
 async function read(id){try{const file=await idb('readonly',s=>s.get(id));if(!file)return;await loadPdfjs();doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;book=id;zoom=1;pg=Math.min(Math.max(1,+items[id].page||1),doc.numPages);
  const first=await doc.getPage(1),v=first.getViewport({scale:1});ratio=v.height/v.width;const txt=(await (await doc.getPage(pg)).getTextContent()).items.map(i=>i.str).join('');rtl=/[\u0600-\u06FF]/.test(txt||items[id].n);
- openDlg(`<div id="bar" hidden><button data-rx>✕</button><button data-mode="page">صفحة بصفحة</button><button data-mode="scroll">تمرير مستمر</button><small id="pn"></small></div><div id="rs" dir="ltr"><div id="pages"></div></div><div id="sel" hidden><button data-add="copy">نسخ</button><button data-add="quotes">اقتباس</button><button data-add="idea">تلخيص</button><button data-add="memo">ملاحظة</button></div><div id="rn" hidden></div>`);
+ openDlg(`<div id="bar" hidden><button data-rx>✕</button><button data-mode="page">صفحة بصفحة</button><button data-mode="scroll">تمرير مستمر</button><small id="pn"></small></div><div id="rs" dir="ltr"><div id="pages"></div></div><div id="sel" hidden><small id="pv" dir="auto"></small><button data-line>السطر فقط</button><button data-add="copy">نسخ</button><button data-add="quotes">اقتباس</button><button data-add="idea">تلخيص</button><button data-add="memo">ملاحظة</button></div><div id="rn" hidden></div>`);
  layout();say('اضغط على الصفحة لإظهار الخيارات');gestures()}catch(x){alert('تعذّر فتح الملف. أول مرة تحتاج اتصالًا بالإنترنت.')}}
 function gestures(){const el=rs();let a=null,d0=0,k=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  el.addEventListener('touchstart',e=>{const t=e.touches;if(t.length===2){d0=dist(t);k=1;a=null}else a={x:t[0].clientX,y:t[0].clientY,at:Date.now()}},{passive:true});
  el.addEventListener('touchmove',e=>{if(e.touches.length!==2||!d0)return;e.preventDefault();k=Math.min(4/zoom,Math.max(1/zoom,dist(e.touches)/d0));const p=$('#pages');p.style.transformOrigin=`${el.scrollLeft+el.clientWidth/2}px ${el.scrollTop+el.clientHeight/2}px`;p.style.transform=`scale(${k})`},{passive:false});
  el.addEventListener('touchend',e=>{if(d0){if(e.touches.length)return;const x=(el.scrollLeft+el.clientWidth/2)*k,y=(el.scrollTop+el.clientHeight/2)*k;d0=0;a=null;$('#pages').style.transform='';zoom*=k;layout();el.scrollTo(x-el.clientWidth/2,y-el.clientHeight/2);return}
   if(!a||rmode!=='page'||zoom>1.05||String(getSelection())||Date.now()-a.at>500)return;const t=e.changedTouches[0],dx=t.clientX-a.x;if(Math.abs(dx)>60&&Math.abs(dx)>1.5*Math.abs(t.clientY-a.y))turn(pg+((dx>0)===rtl?1:-1))},{passive:true});
- el.addEventListener('click',()=>{if(!String(getSelection()))$('#bar').hidden=!$('#bar').hidden});
+ el.addEventListener('click',()=>{if(el.querySelector('.hl')){clearLine();$('#sel').hidden=true;return}if(!String(getSelection()))$('#bar').hidden=!$('#bar').hidden});
  el.addEventListener('scroll',()=>{if(rmode!=='scroll')return;const mid=el.scrollTop+el.clientHeight/2,c=[...$('#pages').children].find(c=>c.offsetTop+c.offsetHeight>mid);if(c&&+c.dataset.n!==pg){pg=+c.dataset.n;$('#pn').textContent=pg+' / '+doc.numPages;keepPage()}},{passive:true})}
-document.addEventListener('selectionchange',()=>{const b=$('#sel');if(!b)return;const s=getSelection(),t=String(s).trim();if(t&&rs()?.contains(s.anchorNode)){sel=t;b.hidden=false}else b.hidden=true});
+document.addEventListener('selectionchange',()=>{const b=$('#sel');if(!b)return;const s=getSelection(),t=String(s).trim();rs()?.querySelectorAll('.tl').forEach(x=>x.classList.toggle('active',!!t&&x.contains(s.anchorNode)));
+ if(t&&rs()?.contains(s.anchorNode)){clearLine();sel=t;anchor=s.anchorNode;$('#pv').textContent='';b.hidden=false}else if(!rs()?.querySelector('.hl'))b.hidden=true});
+let anchor=null;const clearLine=()=>rs()?.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));
+rd.addEventListener('click',e=>{if(!e.target.closest('[data-line]'))return;const span=anchor?.nodeType===3?anchor.parentElement:anchor,layer=span?.closest?.('.tl');if(!layer||span===layer)return say('اضغط مطولًا على كلمة في السطر أولًا');
+ const a=span.getBoundingClientRect(),mid=a.top+a.height/2,line=[...layer.querySelectorAll('span')].map(x=>[x,x.getBoundingClientRect()]).filter(([x,r])=>x.textContent.trim()&&Math.abs(r.top+r.height/2-mid)<a.height*.5).sort((p,q)=>rtl?q[1].right-p[1].right:p[1].left-q[1].left);
+ sel=line.map(([x])=>x.textContent).join(' ').replace(/\s+/g,' ').trim();getSelection().removeAllRanges();clearLine();line.forEach(([x])=>x.classList.add('hl'));$('#pv').textContent=sel;$('#sel').hidden=false});
 rd.addEventListener('pointerdown',e=>{if(e.target.closest('#sel'))e.preventDefault()});
 rd.addEventListener('close',()=>{if(doc&&items[book])save(book,{...items[book],page:pg,pages:doc.numPages});io?.disconnect();doc=null;rd.innerHTML=''});
 async function store(id,f){try{await idb('readwrite',s=>s.put(f,id));have.add(id);say('');alert('تم رفع الكتاب. اضغط «اقرأ».')}catch(x){alert('تعذّر حفظ الملف، قد تكون مساحة الجهاز ممتلئة.')}}
@@ -310,7 +317,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-read
  if(!t)return;e.preventDefault();const d=t.dataset;
  if('rx' in d)return history.back();
  if(d.mode){rmode=d.mode;pref('mo-read',rmode);zoom=1;return layout()}
- if(d.add){if(d.add==='copy')await navigator.clipboard?.writeText(sel);else{const o={...items[book]};o[d.add]=(o[d.add]?o[d.add]+'\n\n':'')+`«${sel}» (ص ${pg})`;save(book,o)}getSelection().removeAllRanges();return say('تمت الإضافة')}
+ if(d.add){if(d.add==='copy')await navigator.clipboard?.writeText(sel);else{const o={...items[book]};o[d.add]=(o[d.add]?o[d.add]+'\n\n':'')+`«${sel}» (ص ${pg})`;save(book,o)}getSelection().removeAllRanges();clearLine();$('#sel').hidden=true;return say('تمت الإضافة')}
  const id=d.read||d.drive,did=driveId(items[id]?.drive);
  if(d.read&&have.has(id))return read(id);
  if(did)return openDlg(`<div id="bar"><button data-rx>✕ إغلاق</button></div><iframe title="الكتاب" src="https://drive.google.com/file/d/${did}/preview"></iframe>`);
