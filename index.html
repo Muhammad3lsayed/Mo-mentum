@@ -124,6 +124,7 @@ body{background:linear-gradient(170deg,light-dark(#f8efe0,#1a1612),light-dark(#f
 .pk{margin:6px 0}.pk button{align-self:start}.tri{display:flex;height:8px;border-radius:8px;overflow:hidden;background:var(--line);width:100%}.tri i{transition:width .4s}.tri i:nth-child(1){background:#6d9878}.tri i:nth-child(2){background:#e7a94f}.tri i:nth-child(3){background:#d9735f}.leg{font-size:10px;color:var(--mut)}
 .fc{display:block;width:100%;height:170px;padding:0;margin:10px 0;border:0;background:none;perspective:900px;touch-action:pan-y}.fc:active{transform:none}.fc span{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s}.fc.f span{transform:rotateY(180deg)}.fc b{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;font-size:24px;box-shadow:0 4px 14px #6b4a2022}.fc b+b{transform:rotateY(180deg)}
 .rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#v .rate button{color:#fff;border:0;border-radius:30px;padding:8px}.rh{background:#c8604c}.rm{background:#c98f35}.re{background:#5f8a6a}
+#v .seg{gap:10px;margin:12px 0}#v .form{gap:8px;margin-block:8px}#v .paper .form{margin-block:4px}#v .rate{gap:12px;margin:12px 0 8px}#v .pk button{margin-top:4px}
 </style>
 <div id="splash" dir="rtl"><b dir="ltr">Welcome to Mo’mentum</b><small dir="ltr" id="typed" aria-label="your life OS"></small></div>
 <script>try{if(sessionStorage.getItem('mo-hi'))document.getElementById('splash').remove();else sessionStorage.setItem('mo-hi','1')}catch(e){}</script>
@@ -313,15 +314,21 @@ document.addEventListener('change',e=>{const el=e.target;if(el.type==='checkbox'
 /* new day */
 const openedOn=today(),newDay=()=>{if(today()!==openedOn)location.reload()};
 document.addEventListener('visibilitychange',newDay);setInterval(newDay,30000);
-/* back button: any section -> home, home -> twice to exit */
-const level=()=>history.state?history.state.l:0,arm=()=>{if(level()===0)history.pushState({l:1},'',location.pathname)};
+/* back button: one step up at a time -> home -> twice to exit */
+const level=()=>history.state?history.state.l:0,dlgOpen=()=>document.querySelector('dialog[open]');let skip=false;
 tab='home';history.replaceState({l:0},'',location.pathname);
-document.addEventListener('click',arm,true);
-function go(x){arm();tab=x;armed=null;
- if(x==='home'){if(level()===2)history.back()}else history[level()===2?'replaceState':'pushState']({l:2},'','#'+x);
- render();scrollTo(0,0)}
-addEventListener('popstate',()=>{const l=level();tab=l===2?fromHash():'home';armed=null;document.querySelector('dialog[open]')?.close();render();
- if(l===0){const t=$('#toast');t.textContent='اسحب مرة أخرى للخروج';t.classList.add('on');setTimeout(()=>{t.classList.remove('on');t.textContent='أحسنت، خطوة جديدة!';if(level()===0&&navigator.userActivation?.isActive)arm()},2000)}});
+const depth=()=>(tab==='home'?0:1+(MORE.includes(tab)?1:0)+(tab==='lang'&&lg?(pk?2:1):0)+(tab==='courses'&&cur?1:0)+(tab==='tasks'&&sub==='dates'?1:0))+(dlgOpen()?1:0);
+function sync(){if(skip)return;const want=1+depth();let now=level();
+ if(now>want){skip=true;history.go(want-now);return}
+ while(now<want)history.pushState({l:++now},'',location.pathname)}
+document.addEventListener('click',()=>setTimeout(sync,0),true);
+function go(x){tab=x;armed=null;render();scrollTo(0,0);sync()}
+function up(){const d=dlgOpen();if(d)return d.close();
+ if(tab==='lang'&&lg){if(pk)pk=null;else lg=null}else if(tab==='courses'&&cur)cur=null;else if(tab==='tasks'&&sub==='dates')sub='tasks';else if(MORE.includes(tab))tab='more';else tab='home';
+ armed=null;render();scrollTo(0,0)}
+addEventListener('popstate',()=>{if(skip){skip=false;return}
+ if(level()===0){const t=$('#toast');t.textContent='اسحب مرة أخرى للخروج';t.classList.add('on');setTimeout(()=>{t.classList.remove('on');t.textContent='أحسنت، خطوة جديدة!'},2000);return}
+ up()});
 const title=$('h1');title.style.cursor='pointer';title.tabIndex=0;title.setAttribute('role','button');title.onclick=()=>go('home');
 /* habit history */
 const hist=o=>{const runs=[],slips=[];let run=null,ok=0;const d=new Date(o.start+'T12:00');
@@ -368,7 +375,7 @@ const rd=document.createElement('dialog');rd.id='rd';document.body.append(rd);
 const have=new Set();idb('readonly',s=>s.getAllKeys()).then(k=>k.forEach(x=>have.add(x))).catch(()=>{});
 let doc=null,book=null,pg=1,zoom=1,ratio=1.4,io=null,rtl=false,sel='',timer=0,rmode=pref('mo-read')||'page';
 const rs=()=>$('#rs'),say=t=>{const n=$('#rn');if(n){n.textContent=t;n.hidden=false;setTimeout(()=>n.hidden=true,2000)}};
-function openDlg(html){rd.innerHTML=html;history.pushState({l:2},'','#'+tab);rd.showModal()}
+function openDlg(html){rd.innerHTML=html;rd.showModal();sync()}
 function keepPage(){$('#pin')?.setAttribute('aria-current',+items[book]?.page===pg)}
 async function paint(el){if(el.dataset.busy)return;el.dataset.busy=1;try{const p=await doc.getPage(+el.dataset.n),w=el.clientWidth,v=p.getViewport({scale:w/p.getViewport({scale:1}).width}),c=document.createElement('canvas'),t=document.createElement('div'),r=Math.min(devicePixelRatio||1,2,4096/Math.max(w,v.height));
  c.width=v.width*r;c.height=v.height*r;c.style.cssText='width:100%;height:100%;display:block';t.className='tl';t.style.setProperty('--scale-factor',v.scale);
@@ -548,7 +555,7 @@ document.addEventListener('change',e=>{const el=e.target,id=el.dataset.id;if(el.
 /* languages */
 const PACKS={basics:['الأساسيات','time=وقت;day=يوم;year=سنة;people=ناس;man=رجل;woman=امرأة;child=طفل;family=عائلة;friend=صديق;house=منزل;room=غرفة;door=باب;water=ماء;food=طعام;money=مال;work=عمل;school=مدرسة;book=كتاب;word=كلمة;name=اسم;city=مدينة;country=دولة;world=عالم;way=طريق;thing=شيء;life=حياة;hand=يد;eye=عين;head=رأس;heart=قلب;morning=صباح;night=ليل;week=أسبوع;month=شهر;today=اليوم;tomorrow=غدًا;yesterday=أمس;good=جيد;bad=سيئ;big=كبير;small=صغير;new=جديد;old=قديم;long=طويل;short=قصير;easy=سهل;hard=صعب;happy=سعيد;fast=سريع;slow=بطيء'],
 verbs:['الأفعال','be=يكون;have=يملك;do=يفعل;say=يقول;go=يذهب;get=يحصل على;make=يصنع;know=يعرف;think=يفكر;take=يأخذ;see=يرى;come=يأتي;want=يريد;look=ينظر;use=يستخدم;find=يجد;give=يعطي;tell=يخبر;work=يعمل;call=يتصل;try=يحاول;ask=يسأل;need=يحتاج;feel=يشعر;become=يصبح;leave=يغادر;put=يضع;mean=يعني;keep=يحتفظ;let=يسمح;begin=يبدأ;help=يساعد;talk=يتحدث;turn=يستدير;start=يشرع;show=يُظهر;hear=يسمع;play=يلعب;run=يجري;move=يتحرك;live=يعيش;believe=يصدق;bring=يُحضر;write=يكتب;read=يقرأ;learn=يتعلم;change=يغير;understand=يفهم;speak=يتكلم;remember=يتذكر'],
-academic:['الأكاديمية','analyze=يحلل;approach=منهج;assess=يقيّم;assume=يفترض;concept=مفهوم;context=سياق;data=بيانات;define=يعرّف;derive=يشتق;establish=يؤسس;estimate=يقدّر;evidence=دليل;factor=عامل;function=وظيفة;identify=يحدد;indicate=يشير إلى;interpret=يفسر;method=طريقة;principle=مبدأ;process=عملية;require=يتطلب;research=بحث;respond=يستجيب;role=دور;significant=ذو دلالة;similar=مشابه;source=مصدر;specific=محدد;structure=بنية;theory=نظرية;variable=متغير;conclude=يستنتج;achieve=يحقق;acquire=يكتسب;affect=يؤثر;aspect=جانب;category=فئة;chapter=فصل;compare=يقارن;contrast=يباين;contribute=يساهم;demonstrate=يبرهن;distribution=توزيع;environment=بيئة;evaluate=يقوّم;hypothesis=فرضية;impact=أثر;issue=قضية;summary=ملخص;outcome=نتيجة'],
+academic:['مصطلحات أكاديمية','analyze=يحلل;approach=منهج;assess=يقيّم;assume=يفترض;concept=مفهوم;context=سياق;data=بيانات;define=يعرّف;derive=يشتق;establish=يؤسس;estimate=يقدّر;evidence=دليل;factor=عامل;function=وظيفة;identify=يحدد;indicate=يشير إلى;interpret=يفسر;method=طريقة;principle=مبدأ;process=عملية;require=يتطلب;research=بحث;respond=يستجيب;role=دور;significant=ذو دلالة;similar=مشابه;source=مصدر;specific=محدد;structure=بنية;theory=نظرية;variable=متغير;conclude=يستنتج;achieve=يحقق;acquire=يكتسب;affect=يؤثر;aspect=جانب;category=فئة;chapter=فصل;compare=يقارن;contrast=يباين;contribute=يساهم;demonstrate=يبرهن;distribution=توزيع;environment=بيئة;evaluate=يقوّم;hypothesis=فرضية;impact=أثر;issue=قضية;summary=ملخص;outcome=نتيجة'],
 travel:['السفر','airport=مطار;flight=رحلة طيران;ticket=تذكرة;passport=جواز سفر;visa=تأشيرة;luggage=أمتعة;suitcase=حقيبة سفر;gate=بوابة;boarding=صعود الطائرة;departure=مغادرة;arrival=وصول;delay=تأخير;customs=الجمارك;hotel=فندق;reservation=حجز;reception=الاستقبال;key=مفتاح;bill=فاتورة;tip=بقشيش;taxi=سيارة أجرة;bus=حافلة;train=قطار;station=محطة;platform=رصيف القطار;map=خريطة;direction=اتجاه;left=يسار;right=يمين;straight=إلى الأمام;corner=ناصية;bridge=جسر;street=شارع;museum=متحف;beach=شاطئ;mountain=جبل;tourist=سائح;guide=مرشد;currency=عملة;exchange=صرافة;price=سعر;cheap=رخيص;expensive=غالٍ;restaurant=مطعم;menu=قائمة الطعام;pharmacy=صيدلية;hospital=مستشفى;embassy=سفارة;emergency=طوارئ;trip=رحلة;border=حدود'],
 islamic:['المفردات الإسلامية','faith=الإيمان;prayer=الصلاة;fasting=الصيام;charity=الصدقة;pilgrimage=الحج;monotheism=التوحيد;prophet=نبي;messenger=رسول;revelation=الوحي;scripture=كتاب سماوي;verse=آية;chapter=سورة;mosque=مسجد;ablution=الوضوء;supplication=الدعاء;remembrance=الذكر;repentance=التوبة;forgiveness=المغفرة;mercy=الرحمة;patience=الصبر;gratitude=الشكر;sincerity=الإخلاص;piety=التقوى;righteousness=البر;justice=العدل;trust=الأمانة;reliance=التوكل;humility=التواضع;modesty=الحياء;worship=العبادة;obedience=الطاعة;sin=ذنب;reward=ثواب;punishment=عقاب;paradise=الجنة;hellfire=النار;angel=ملَك;destiny=القدر;hereafter=الآخرة;resurrection=البعث;judgment=الحساب;intention=النية;lawful=حلال;forbidden=حرام;companion=صحابي;scholar=عالم;jurisprudence=الفقه;creed=العقيدة;guidance=الهداية;sacred=مقدس']};
 let lg=null,ltab='words',pk=null,cpk='all',qu=[];
@@ -558,7 +565,7 @@ const prog=L=>{const n=L.length||1,c=r=>Math.round(L.filter(w=>w.r===r).length/n
 function addPack(id){PACKS[id][1].split(';').forEach((x,i)=>{const[n,m]=x.split('='),wid=`word-${id}-${i}`;if(items[wid])return;const o={k:'word',lg:'en',pk:id,n,m,due:today()};items[wid]=o;col?.doc(wid).set(o).catch(()=>msg('تعذّر حفظ بعض الكلمات.'))});if(!col)localStorage.setItem('mo',JSON.stringify(items));render()}
 function wordsTab(){const W=wl();if(pk){const p=packs().find(x=>x.id===pk)||{n:''},L=W.filter(w=>inP(w,pk));return `<button data-pk="">→ كل الملفات</button><h2>${esc(p.n)} <small>(${L.length})</small></h2>`+form('word',inp('n','الكلمة','text','required')+inp('m','المعنى','text','required')+`<input type="hidden" name="lg" value="${lg}"><input type="hidden" name="pk" value="${pk}">`,'أضف')+L.map(w=>`<div class="row"><span><bdi>${esc(w.n)}</bdi>: ${esc(w.m)}</span>${del(w.id)}</div>`).join('')+(!p.ready&&pk!=='mine'&&!L.length?del(pk):'')}
  return packs().map(p=>{const L=W.filter(w=>inP(w,p.id)),added=!p.ready||L.length;return `<div class="paper pk"><div class="bh"><b>${esc(p.n)}</b><small>${added?L.length:50} كلمة</small></div>${added?prog(L)+`<button data-pk="${p.id}">فتح الملف</button>`:`<button class="go" data-addpk="${p.id}">إضافة</button>`}</div>`}).join('')+'<h2>ملف جديد</h2>'+form('pack',inp('n','اسم الملف','text','required')+`<input type="hidden" name="lg" value="${lg}">`,'إنشاء')}
-function cardsTab(){const W=wl().filter(w=>inP(w,cpk)),rev=pref('mo-dir')==='ar';const head=`<div class="form"><select data-cpk aria-label="الملف"><option value="all">كل الملفات</option>${packs().map(p=>`<option value="${p.id}" ${cpk===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select><button data-dir>${rev?'عربي ← أجنبي':'أجنبي ← عربي'}</button></div>`;
+function cardsTab(){const W=wl().filter(w=>inP(w,cpk)),rev=pref('mo-dir')==='ar';const head=`<div class="form"><select data-cpk aria-label="الملف"><option value="all">كل الملفات</option>${packs().map(p=>`<option value="${p.id}" ${cpk===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select><button data-dir>${(l=>rev?'عربي ← '+l:l+' ← عربي')(lg==='en'?'إنجليزي':esc(items[lg]?.n||''))}</button></div>`;
  if(!W.length)return head+'<p class="mut">لا توجد كلمات هنا بعد. أضف ملفًا من «الكلمات».</p>';
  qu=qu.filter(id=>W.some(w=>w.id===id));if(!qu.length){const due=W.filter(w=>(w.due||'')<=today());qu=(due.length?due:W).sort((a,b)=>(b.r==='h')-(a.r==='h')).map(w=>w.id)}
  const w=W.find(x=>x.id===qu[0]),F=rev?w.m:w.n,B=rev?w.n:w.m;
@@ -575,6 +582,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lg],[data-
  if(d.lg!==undefined){lg=d.lg||null;pk=null;cpk='all';qu=[];ltab='words'}else if(d.lt){ltab=d.lt;pk=null}else if(d.pk!==undefined)pk=d.pk||null;else if(d.addpk)return addPack(d.addpk);else if(d.rate)return rate(d.rate);else pref('mo-dir',pref('mo-dir')==='ar'?'fo':'ar');render();animate()});
 document.addEventListener('change',e=>{if(e.target.dataset.cpk===undefined)return;cpk=e.target.value;qu=[];render()});
 if(ready)render();
+ICON.lang=ic('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18');if(ready)render();
 /* edit */
 const FIELDS={task:{n:'الاسم',p:'الأولوية (1 عالية، 3 منخفضة)',d:'يوم المهمة'},habit:{n:'الاسم',neg:'عادة أريد الإقلاع عنها'},book:{n:'اسم الكتاب',author:'المؤلف',type:'النوع',cat:'التصنيف'},word:{n:'الكلمة',m:'المعنى'},video:{n:'اسم القاعدة',url:'الرابط'},course:{n:'الاسم',url:'رابط الفيديو',pdf:'رابط PDF'},file:{n:'العنوان',url:'الرابط'},subj:{n:'اسم المادة'},goal:{n:'الهدف'},date:{n:'الاسم',d:'التاريخ',time:'الوقت'}};
 const dlg=document.createElement('dialog');dlg.style.cssText='background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(90vw,360px)';$('.wrap').append(dlg);let editing=null;
