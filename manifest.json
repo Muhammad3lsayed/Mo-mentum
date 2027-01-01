@@ -1,1 +1,1 @@
-{"name":"Mo’mentum","short_name":"Mo’mentum","start_url":"./","display":"standalone","dir":"rtl","lang":"ar","background_color":"#f3f5f8","theme_color":"#3d52a0","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
+{"name": "Mo’mentum", "short_name": "Mo’mentum", "start_url": "./", "display": "standalone", "dir": "rtl", "lang": "ar", "background_color": "#e8d7bc", "theme_color": "#e8d7bc", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
